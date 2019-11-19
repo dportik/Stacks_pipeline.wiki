@@ -12,11 +12,16 @@ Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be 
 
 ---------------
 
-### **Demultiplexing and trimming** <a name="DT"></a>
+## **Demultiplexing and trimming** <a name="DT"></a>
 
-For this step the `Demultiplex_Trim.py` script will be used. 
+For this step the `Demultiplex_Trim.py` script will be used. Before running the script, you will need to organize your sequence data. The script will perform the following tasks in order:
 
-#### Organizing the sequencing data
++ Trim bases from the front of reads in fastq.gz files to remove unique molecular identifiers (UMIs). The length of the UMI is specified by the user. The `fastx_trimmer` program is used to trim bases. **This step is optional.**
++ Demultiplex fastq.gz files using the `process_radtags` module of Stacks v2.4.
++ Trim bases from the front of reads in the demultiplexed fastq files to remove RAD cutsites. The length of the cutsites is specified by the user. The `fastx_trimmer` program is used to trim bases. 
++ All demultiplexed and trimmed fastq files are moved to the specified output directory.
+
+### Organizing the sequencing data
 
 This `Demultiplex_Trim.py` script is designed to run on an input directory that contains subdirectories. Each subdirectory should contain a `fastq.gz` sequencer file, and a corresponding barcode file called `barcode.txt`. The organizational structure should look like this:
 
@@ -56,7 +61,34 @@ CAGATG	hut_CG15148
 GGGATA	hut_CG15149
 ```
 
-#### Running the script
+### Running the `Demultiplex_Trim.py` script
+
+#### Basic Usage:
+
+```
+python Demultiplex_Trim.py -i <input directory> -o <output directory> -b <integer>
+```
+
+#### Argument Explanations:
+
+##### `-i <path-to-directory>` or `--indir <path-to-directory>`
+
+> **Required**: The full path to a directory which contains the subdirectories containing the fastq.gz sequencing files.
+
+##### `-o <path-to-directory>` or `--outdir <path-to-directory>`
+
+> **Required**: The full path to an existing directory to write the demultiplexed and trimmed fastq files.
+
+##### `-b <integer>` or `--bases <integer>`
+
+> **Required**: Supply an integer representing the number of the first base to keep in the demultiplexed fq files, in order to remove the RAD cutsites from the processed reads. If using 'sbfI', it is 6 bp long, so enter 7.
+
+##### `-u <integer>` or `--umi <integer>`
+
+> **Optional**: Supply an integer representing the number of the first base to keep in the fastq.gz files, in order to remove the UMI (unique molecular identifier) from the reads. For example, if the UMI is 8 bp, enter 9.
+
+
+
 
 
 
