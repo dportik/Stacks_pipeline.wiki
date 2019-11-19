@@ -14,7 +14,11 @@ Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be 
 
 ### **Demultiplexing and trimming** <a name="DT"></a>
 
-For this step the `Demultiplex_Trim.py` script will be used. This script is designed to run on an input directory that contains subdirectories. Each subdirectory should contain a `fastq.gz` sequencer file, and a corresponding barcode file called `barcode.txt`. The organizational structure should look like this:
+For this step the `Demultiplex_Trim.py` script will be used. 
+
+#### Organizing the sequencing data
+
+This `Demultiplex_Trim.py` script is designed to run on an input directory that contains subdirectories. Each subdirectory should contain a `fastq.gz` sequencer file, and a corresponding barcode file called `barcode.txt`. The organizational structure should look like this:
 
 ```
 Raw-Data
@@ -51,6 +55,8 @@ TCTTAG	hut_CG15146
 CAGATG	hut_CG15148
 GGGATA	hut_CG15149
 ```
+
+#### Running the script
 
 
 
