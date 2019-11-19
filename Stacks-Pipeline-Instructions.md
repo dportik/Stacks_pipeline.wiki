@@ -65,14 +65,22 @@ GGGATA	hut_CG15149
 
 #### Basic Usage:
 
-```
-python Demultiplex_Trim.py -i <input directory> -o <output directory> -b <integer>
-```
-
 Helpful information can always be printed to the screen by running the script with the -h flag:
 
 ```
 python Demultiplex_Trim.py -h
+```
+
+The input directory (`-i`), output directory (`-o`), and RAD cutsite bases to trim (`-b`) are required to run the script:
+
+```
+python Demultiplex_Trim.py -i <input directory> -o <output directory> -b <integer>
+```
+
+To trim UMIs before demultiplexing, the optional `-u` flag must also be supplied:
+
+```
+python Demultiplex_Trim.py -i <input directory> -o <output directory> -b <integer> -u <integer>
 ```
 
 #### Arguments:
