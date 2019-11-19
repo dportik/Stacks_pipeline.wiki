@@ -75,9 +75,11 @@ Helpful information can always be printed to the screen by running the script wi
 python Demultiplex_Trim.py -h
 ```
 
-#### Arguments:
+#### Required Arguments:
 
-`-i <path-to-directory>` or `--indir <path-to-directory>`: **Required**. The full path to a directory which contains the subdirectories containing the fastq.gz sequencing files.
+`-i <path-to-directory>` or `--indir <path-to-directory>`
+
+**Required**: The full path to a directory which contains the subdirectories containing the fastq.gz sequencing files.
 
 `-o <path-to-directory>` or `--outdir <path-to-directory>`
 
