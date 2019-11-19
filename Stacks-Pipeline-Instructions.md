@@ -17,7 +17,7 @@ Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be 
 For this step the `Demultiplex_Trim.py` script will be used. Before running the script, you will need to organize your sequence data. The script will perform the following tasks in order:
 
 + Trim bases from the front of reads in fastq.gz files to remove unique molecular identifiers (UMIs). The length of the UMI is specified by the user. The `fastx_trimmer` program is used to trim bases. **This step is optional.**
-+ Demultiplex fastq.gz files using the `process_radtags` module of Stacks v2.4.
++ Demultiplex all fastq.gz files using user-supplied barcode files and the `process_radtags` module of Stacks v2.4.
 + Trim bases from the front of reads in the demultiplexed fastq files to remove RAD cutsites. The length of the cutsites is specified by the user. The `fastx_trimmer` program is used to trim bases. 
 + All demultiplexed and trimmed fastq files are moved to the specified output directory.
 
@@ -61,7 +61,7 @@ CAGATG	hut_CG15148
 GGGATA	hut_CG15149
 ```
 
-### Running the `Demultiplex_Trim.py` script
+### Running the Demultiplex_Trim.py script
 
 #### Basic Usage:
 
@@ -69,7 +69,13 @@ GGGATA	hut_CG15149
 python Demultiplex_Trim.py -i <input directory> -o <output directory> -b <integer>
 ```
 
-#### Argument Explanations:
+Helpful information can always be printed to the screen by running the script with the -h flag:
+
+```
+python Demultiplex_Trim.py -h
+```
+
+#### Required Arguments:
 
 ##### `-i <path-to-directory>` or `--indir <path-to-directory>`
 
@@ -82,6 +88,8 @@ python Demultiplex_Trim.py -i <input directory> -o <output directory> -b <intege
 ##### `-b <integer>` or `--bases <integer>`
 
 > **Required**: Supply an integer representing the number of the first base to keep in the demultiplexed fq files, in order to remove the RAD cutsites from the processed reads. If using 'sbfI', it is 6 bp long, so enter 7.
+
+#### Optional Arguments:
 
 ##### `-u <integer>` or `--umi <integer>`
 
