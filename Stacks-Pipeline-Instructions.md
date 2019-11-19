@@ -13,3 +13,40 @@ Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be 
 ---------------
 
 ### **Demultiplexing and trimming** <a name="DT"></a>
+
+For this step the `Demultiplex_Trim.py` script will be used. This script is designed to run on a directory that contains subdirectories. Each subdirectory should contain a `fastq.gz` sequencer file, and a corresponding barcode file called `barcode.txt`. The organizational structure should look like this:
+
+```
+Raw-Data
+│
+├── S127
+│	├── FP5-ATCACG_S127.fastq.gz
+│	└── barcode.txt
+│
+├── S128
+│	├── FP5-CGATGT_S128.fastq.gz
+│	└── barcode.txt
+│
+├── S129
+│	├── FP5-TGACCA_S129.fastq.gz
+│	└── barcode.txt
+│
+├── S130
+│	├── FP5-TTAGGC_S130.fastq.gz
+│	└── barcode.txt
+```
+
+
+---------------
+
+### **Running Stacks** <a name="RS"></a>
+
+
+---------------
+
+### **Filtering tsv files** <a name="FTF"></a>
+
+
+---------------
+
+### **Converting filtered tsv files** <a name="CTF"></a>
