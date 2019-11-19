@@ -1,4 +1,4 @@
-## Stacks Pipeline <a name="TOP"></a>
+## Stacks Pipeline <a name=TOP></a>
 
 ---------------
 
@@ -12,7 +12,7 @@ Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be 
 
 ---------------
 
-## **Demultiplexing and trimming** <a name="DT"></a>
+## **Demultiplexing and trimming** <a name=DT></a>
 
 For this step the `Demultiplex_Trim.py` script will be used. The script will perform the following tasks in order:
 
@@ -137,7 +137,63 @@ would result in a second file called:
 
 ---------------
 
-### **Running Stacks** <a name="RS"></a>
+### **Running Stacks** <a name=RS></a>
+
+For this step the `Run_Stacks.py` script will be used. The intended purpose of the script is to automate the complete Stacks v2.4 workflow for a set of input fastq files. The Stacks workflow involves performing the following steps:
+
++ Run **ustacks**: Takes a fastq file and aligns the reads into stacks, forms putative loci, and identifies SNPs. This is performed independently for each fastq file. 
++ Run **cstacks**: Builds a catalog of loci from all the ustacks output files. The loci found across all the samples are used to create consensus loci, merging alleles together. 
++ Run **sstacks**: The stacks for a given sample (found using ustacks) are compared to the catalog to identify loci. 
++ Run **tsv2bam**: Converts outputs to a format that is used in the next step.
++ Run **gstacks**: On a per locus basis, aligns reads from all samples to identify SNPs genotype individuals, and phase SNPs into set of haplotypes.
++ Run **populations**: Performs filtering tasks and ouputs phased haplotypes for all samples across all loci. The outputs of the populations module (specifically the `populations.haplotypes.tsv` files) are the targets for the subsequent steps.
+
+
+
+
+
+**Mandatory Arguments:**
+
++ `-o <path-to-directory>`: The full path to an *existing* directory to write the demultiplexed and trimmed fastq files.
+
++ `-a <choice>`: Supply an integer representing the first base position to keep in the demultiplexed fq files. All sites before this position will be removed. This will remove all RAD cutsites from the demultiplexed reads. If you are using *sbfI*, it is 6 bp long, so you would enter 7.
+
+**Optional Arguments**:
+
++ `-i <path-to-directory>`: Optional: The full path to a directory which contains the starting fastq files, which are copied to the location specified by -o to run Stacks.)
+    
++ `-t <integer>`: OPTIONAL: Specifies number of threads to use.)
+    
++ `-p <path-to-file>`: OPTIONAL: Provide the full path to a custom population map file to use instead of the default (all auto-assigned to pop 1).)
+    
++ `-M <integer>`: ustacks OPTIONAL: Maximum distance (in nucleotides) allowed between stacks. Default = 2.)
+
++ `-m <integer>`: ustacks OPTIONAL: Minimum depth of coverage required to create a stack. Default = 3.)
+    
++ `--intid <integer>`: ustacks OPTIONAL: Specify an integer ID to start at when labeling samples (overrides starting at 1). Useful for running ustacks on multiple fastq file batches for a single project (different -i, same -o).)
+    
++ `-n <integer>`: cstacks OPTIONAL: Number of mismatches allowed between sample loci when building the catalog. Default = 2.)
+    
++ `--catnum <integer>`: cstacks OPTIONAL: Specify the number of samples to build the catalog from, rather than use all samples. This many samples will be drawn randomly from the population map file.)
+    
++ `--maf <float>`: populations OPTIONAL: Specify a minimum minor allele FREQUENCY (0 - 0.5) required to process a nucleotide site at a locus. Default = None.)
+    
++ `--mac <integer>`: populations OPTIONAL: Specify a minimum minor allele COUNT (an integer) required to process a nucleotide site at a locus. Setting to 2 eliminates singletons. Default = None.)
+    
++ `--mintype <choice>`: populations OPTIONAL: Specify whether the minimum number of samples within a population (r) or across populations (R) should be used to process loci in populations. The R option should only be used when multiple populations are defined in a custom population map using -p. Default = r.)
+    
++ `--whitelist <path-to-file>`: populations OPTIONAL: Full path to a file containing whitelisted markers to be included in the export.)
+    
++ `--blacklist <path-to-file>`: populations OPTIONAL: Full path to a file containing blacklisted markers to be excluded from the export.)
+        
++ `-l <string>`: OPTIONAL: Add unique label to end of Stacks pipeline log file name. Must use if running ustacks on multiple fastq file batches for a single project (different -i, same -o). to prevent log file overwriting.)
+
+
+[Back to top](#TOP)
+
+---------------
+
+### **Filtering tsv files** <a name=FTF></a>
 
 
 
@@ -145,12 +201,4 @@ would result in a second file called:
 
 ---------------
 
-### **Filtering tsv files** <a name="FTF"></a>
-
-
-
-[Back to top](#TOP)
-
----------------
-
-### **Converting filtered tsv files** <a name="CTF"></a>
+### **Converting filtered tsv files** <a name=CTF></a>
