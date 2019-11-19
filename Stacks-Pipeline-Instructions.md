@@ -154,9 +154,9 @@ For this step the `Run_Stacks.py` script will be used. The intended purpose of t
 
 **Mandatory Arguments:**
 
-+ `-o <path-to-directory>`: The full path to an existing directory to run the Stacks pipeline steps. If fastq files are not present here, their location must be specified with `-i`.
++ `-o <path-to-directory>`: The full path to an existing directory to run the Stacks pipeline steps. If fastq files are not already present here, their location must be specified with the optional `-i` flag.
 
-+ `-a <choice>`: Choices = *full*, *post-ustacks*, *ustacks*, *cstacks*, *sstacks*, *tsv2bam*, *gstacks*, *populations*. Specify running the complete Stacks pipeline (full), all steps beyond ustacks (post-ustacks), or one of the specific modules.
++ `-a <choice>`: Choices = *full*, *post-ustacks*, *ustacks*, *cstacks*, *sstacks*, *tsv2bam*, *gstacks*, *populations*. Specify running the complete Stacks workflow (full), all steps beyond ustacks (post-ustacks), or one of the specific modules.
 
 **Optional Arguments**:
 
