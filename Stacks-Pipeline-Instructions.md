@@ -23,18 +23,17 @@ For this step the `Demultiplex_Trim.py` script will be used. The script will per
 
 The `Demultiplex_Trim.py` script has three mandatory flags and one optional flag:
 
-**Mandatory:**
+**Mandatory Arguments:**
 
 + `-i <path-to-directory>`: The full path to a directory which contains the subdirectories containing the fastq.gz sequencing files (see section below).
 
 + `-o <path-to-directory>`: The full path to an *existing* directory to write the demultiplexed and trimmed fastq files.
 
-+ `-b <integer>`: Supply an integer representing the first base position to keep in the demultiplexed fq files. All sites before this position will be removed. This will remove all RAD cutsites from the processed reads. If you are using *sbfI*, it is 6 bp long, so you would enter 7.
++ `-b <integer>`: Supply an integer representing the first base position to keep in the demultiplexed fq files. All sites before this position will be removed. This will remove all RAD cutsites from the demultiplexed reads. If you are using *sbfI*, it is 6 bp long, so you would enter 7.
 
-**Optional**:
+**Optional Arguments**:
 
-+ `-u <integer>`: Supply an integer representing the first base position to keep in the fastq.gz files prior to demultiplexing. This is intended to remove all UMI (unique molecular identifier) sites from the raw reads. If the length of the UMI is 8 bp, the you would enter 9.
-
++ `-u <integer>`: Supply an integer representing the first base position to keep in the fastq.gz files prior to demultiplexing. This is intended to remove all UMI (unique molecular identifier) sites from the raw reads. If the length of the UMI is 8 bp, you would enter 9.
 
 Before running the script, you will need to organize your sequence data. 
 
@@ -62,7 +61,7 @@ Raw-Data
 │	└── barcode.txt
 ```
 
-Here, the input directory `Raw-Data` contains four subdirectories, each of which contains a gzipped fastq file and a barcode text file. 
+Here, the input directory `Raw-Data` contains four subdirectories, each of which contains a gzipped fastq file and a barcode text file. In this example, the `-i ` flag should contain the full path to `Raw-Data`. 
 
 The barcode file is a tab-delimited text file that contains the barcode sequence in column one, and the sample name in column two:
 
@@ -78,57 +77,53 @@ CAGATG	hut_CG15148
 GGGATA	hut_CG15149
 ```
 
-### Running the Demultiplex_Trim.py script
+The barcode file must have the same name in each subdirectory (`barcode.txt`). The barcode file in a given subdirectory will only be used for the fastq.gz file also located in that directory.
 
+### Running the script
 
+**Demultiplex and trim cutsites**
 
-
-
-
-
-
-
-#### Basic Usage:
-
-Helpful information can always be printed to the screen by running the script with the -h flag:
+The basic routine involves demultiplexing all fastq.gz files and removing the RAD cutsites from the resulting demultiplexed fastq files. To perform this requires specifying the input directory (`-i`), output directory (`-o`), and number of bases to trim in the demultiplexed reads (`-b`). For example:
 
 ```
-python Demultiplex_Trim.py -h
+python Demultiplex_Trim.py -i /user/Proj/1-Raw-Data -o /user/Proj/2-Demultiplexed-Data -b 7
 ```
+The above command would demultiplex all fastq.gz files found in the subdirectories in the `/1-Raw-Data` folder, trim 6 bases from the front of all reads in the demultiplexed fastq files, then move those trimmed files to the `/2-Demultiplexed-Data` folder. 
 
-The input directory (`-i`), output directory (`-o`), and RAD cutsite bases to trim (`-b`) are required to run the script:
+When the script completes, you should see the demultiplexed fastq files in the output directory specified. They will be labeled as `sample.trim.fastq`, where the `sample` component is the name provided in the `barcode.txt` file. 
 
-```
-python Demultiplex_Trim.py -i <input directory> -o <output directory> -b <integer>
-```
+Under the hood, to demultiplex the gzipped fastq files the equivalent command is used internally to call the `process_radtags` module:
 
-To trim UMIs before demultiplexing, the optional `-u` flag must also be supplied:
-
-```
-python Demultiplex_Trim.py -i <input directory> -o <output directory> -b <integer> -u <integer>
-```
-
-#### Argument explanations:
-
-
-### Implementation
-
-To trim UMI's, the following command is used within the `Demultiplex_Trim.py` script:
-```
-gunzip -c <input fastq.gz> | fastx_trimmer -Q33 -f <bases> -z -o <output fastq.gz>
-```
-This essentially streams the unzipped fastq to `fastx_trimmer`, which trims the number of bases specified and outputs a gzipped fastq file.
-
-To demultiplex the gzipped fastq files, the following command is used within the `Demultiplex_Trim.py` script:
 ```
 process_radtags -f <input fastq.gz> -i gzfastq -y fastq -o <output directory> -b barcode.txt -c -q -r -e sbfI --inline_null
 ```
 
-To trim the RAD cutsites, the following command in used within the `Demultiplex_Trim.py` script:
+After demultiplexing, the equivalent command is used internally to call `fastx_trimmer` to trim the RAD cutsites in all resulting fastq files:
+
 ```
-fastx_trimmer -Q33 -f <bases> -i <input fastq> -o <output fastq>
+fastx_trimmer -Q33 -f <base position> -i <input fastq> -o <output fastq>
 ```
 
+**Remove UMIs, demultiplex, and trim cutsites**
+
+In addition to the normal routine, there is an option to remove UMI sites from the raw reads before beginning the demultiplexing. In order to perform this, you will need to supply the `-u` flag with an appropriate integer. For example:
+
+```
+python Demultiplex_Trim.py -i /user/Proj/1-Raw-Data -o /user/Proj/2-Demultiplexed-Data -b 7 -u 8
+```
+
+The above command would remove 7 bases from all the raw reads in the fastq.gz files found in the subdirectories in the `/1-Raw-Data` folder, demultiplex the trimmed fastq.gz files, trim 6 bases from the front of all reads in the demultiplexed fastq files, then move those trimmed files to the `/2-Demultiplexed-Data` folder. 
+
+When the script completes, you should see the demultiplexed fastq files in the output directory specified. They will be labeled as `sample.trim.fastq`, where the `sample` component is the name provided in the `barcode.txt` file. 
+
+To trim UMI's from the fastq.gz files, the following equivalent command is used internally:
+
+```
+gunzip -c <input fastq.gz> | fastx_trimmer -Q33 -f <base position> -z -o <output fastq.gz>
+```
+
+This essentially streams the unzipped fastq to `fastx_trimmer`, which trims the appropriate number of bases, and then writes the output to a second gzipped fastq file.
+The output file will be labeled with a `_UMI_trimmed` component. For example, trimming the UMIs in `FP5-ATCACG_S127.fastq.gz` would result in a second file called `FP5-ATCACG_S127_UMI_trimmed.fastq.gz`. 
 
 
 
