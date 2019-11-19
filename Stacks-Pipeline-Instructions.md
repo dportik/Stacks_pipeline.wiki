@@ -81,7 +81,7 @@ The barcode file must have the same name in each subdirectory (`barcode.txt`). T
 
 ### Running the script
 
-**Demultiplex and trim cutsites**
+**1. Demultiplex and trim cutsites**
 
 The basic routine involves demultiplexing all fastq.gz files and removing the RAD cutsites from the resulting demultiplexed fastq files. To perform this requires specifying the input directory (`-i`), output directory (`-o`), and number of bases to trim in the demultiplexed reads (`-b`). For example:
 
@@ -104,7 +104,7 @@ After demultiplexing, the equivalent command is used internally to call `fastx_t
 fastx_trimmer -Q33 -f <base position> -i <input fastq> -o <output fastq>
 ```
 
-**Remove UMIs, demultiplex, and trim cutsites**
+**2. Remove UMIs, demultiplex, and trim cutsites**
 
 In addition to the normal routine, there is an option to remove UMI sites from the raw reads before beginning the demultiplexing. In order to perform this, you will need to supply the `-u` flag with an appropriate integer. For example:
 
@@ -123,7 +123,13 @@ gunzip -c <input fastq.gz> | fastx_trimmer -Q33 -f <base position> -z -o <output
 ```
 
 This essentially streams the unzipped fastq to `fastx_trimmer`, which trims the appropriate number of bases, and then writes the output to a second gzipped fastq file.
-The output file will be labeled with a `_UMI_trimmed` component. For example, trimming the UMIs in `FP5-ATCACG_S127.fastq.gz` would result in a second file called `FP5-ATCACG_S127_UMI_trimmed.fastq.gz`. 
+The output file will be labeled with a `_UMI_trimmed` component. For example, trimming the UMIs in:
+
+`FP5-ATCACG_S127.fastq.gz` 
+
+would result in a second file called:
+
+`FP5-ATCACG_S127_UMI_trimmed.fastq.gz`. 
 
 
 
