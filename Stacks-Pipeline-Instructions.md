@@ -63,24 +63,6 @@ GGGATA	hut_CG15149
 
 ### Running the Demultiplex_Trim.py script
 
-#### Arguments:
-
-`-i <path-to-directory>` or `--indir <path-to-directory>`
-
-> **Required**: The full path to a directory which contains the subdirectories containing the fastq.gz sequencing files.
-
-`-o <path-to-directory>` or `--outdir <path-to-directory>`
-
-> **Required**: The full path to an existing directory to write the demultiplexed and trimmed fastq files.
-
-`-b <integer>` or `--bases <integer>`
-
-> **Required**: Supply an integer representing the number of the first base to keep in the demultiplexed fq files, in order to remove the RAD cutsites from the processed reads. If using 'sbfI', it is 6 bp long, so enter 7.
-
-`-u <integer>` or `--umi <integer>`
-
-> **Optional**: Supply an integer representing the number of the first base to keep in the fastq.gz files, in order to remove the UMI (unique molecular identifier) from the reads. For example, if the UMI is 8 bp, enter 9.
-
 #### Basic Usage:
 
 Helpful information can always be printed to the screen by running the script with the -h flag:
@@ -101,8 +83,42 @@ To trim UMIs before demultiplexing, the optional `-u` flag must also be supplied
 python Demultiplex_Trim.py -i <input directory> -o <output directory> -b <integer> -u <integer>
 ```
 
+#### Argument explanations:
+
+`-i <path-to-directory>` or `--indir <path-to-directory>`
+
+> **Required**: The full path to a directory which contains the subdirectories containing the fastq.gz sequencing files.
+
+`-o <path-to-directory>` or `--outdir <path-to-directory>`
+
+> **Required**: The full path to an existing directory to write the demultiplexed and trimmed fastq files.
+
+`-b <integer>` or `--bases <integer>`
+
+> **Required**: Supply an integer representing the number of the first base to keep in the demultiplexed fq files, in order to remove the RAD cutsites from the processed reads. If using 'sbfI', it is 6 bp long, so enter 7.
+
+`-u <integer>` or `--umi <integer>`
+
+> **Optional**: Supply an integer representing the number of the first base to keep in the fastq.gz files, in order to remove the UMI (unique molecular identifier) from the reads. For example, if the UMI is 8 bp, enter 9.
 
 
+### Implementation
+
+To trim UMI's, the following command is used within the `Demultiplex_Trim.py` script:
+```
+gunzip -c <input fastq.gz> | fastx_trimmer -Q33 -f <bases> -z -o <output fastq.gz>
+```
+This essentially streams the unzipped fastq to `fastx_trimmer`, which trims the number of bases specified and outputs a gzipped fastq file.
+
+To demultiplex the gzipped fastq files, the following command is used within the `Demultiplex_Trim.py` script:
+```
+process_radtags -f <input fastq.gz> -i gzfastq -y fastq -o <output directory> -b barcode.txt -c -q -r -e sbfI --inline_null
+```
+
+To trim the RAD cutsites, the following command in used within the `Demultiplex_Trim.py` script:
+```
+fastx_trimmer -Q33 -f <bases> -i <input fastq> -o <output fastq>
+```
 
 
 
