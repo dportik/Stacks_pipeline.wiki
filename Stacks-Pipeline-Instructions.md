@@ -154,9 +154,9 @@ For this step the `Run_Stacks.py` script will be used. The intended purpose of t
 
 **Mandatory Arguments:**
 
-+ `-o <path-to-directory>`: The full path to an *existing* directory to write the demultiplexed and trimmed fastq files.
++ `-o <path-to-directory>`: The full path to an existing directory to run the Stacks pipeline steps. If fastq files are not present here, their location must be specified with `-i`.
 
-+ `-a <choice>`: Supply an integer representing the first base position to keep in the demultiplexed fq files. All sites before this position will be removed. This will remove all RAD cutsites from the demultiplexed reads. If you are using *sbfI*, it is 6 bp long, so you would enter 7.
++ `-a <choice>`: Choices = *full*, *post-ustacks*, *ustacks*,*cstacks*, *sstacks*, *tsv2bam*, *gstacks*, *populations*. Specify running the complete Stacks pipeline (full), all steps beyond ustacks (post-ustacks), or one of the specific modules.
 
 **Optional Arguments**:
 
@@ -180,7 +180,7 @@ For this step the `Run_Stacks.py` script will be used. The intended purpose of t
     
 + `--mac <integer>`: For **populations**. Specify a minimum minor allele COUNT (an integer) required to process a nucleotide site at a locus. Setting to 2 eliminates singletons. Default = None.
     
-+ `--mintype <choice>`: For **populations**. Specify whether the minimum number of samples within a population (r) or across populations (R) should be used to process loci in populations. The R option should only be used when multiple populations are defined in a custom population map using `-p`. Default = r.
++ `--mintype <choice>`: For **populations**. Choices = *r*, *R*. Specify whether the minimum number of samples within a population (r) or across populations (R) should be used to process loci in populations. The R option should only be used when multiple populations are defined in a custom population map using `-p`. Default = r.
     
 + `--whitelist <path-to-file>`: For **populations**. Full path to a file containing whitelisted markers to be included in the export.
     
