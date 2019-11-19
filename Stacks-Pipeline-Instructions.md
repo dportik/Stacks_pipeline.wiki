@@ -164,7 +164,7 @@ For this step the `Run_Stacks.py` script will be used. The intended purpose of t
     
 + `-t <integer>`: Specifies number of threads to use.
     
-+ `-p <path-to-file>`: Provide the full path to a custom population map file to use instead of the default (all auto-assigned to pop 1).
++ `-p <path-to-file>`: Provide the full path to a custom population map file to use instead of the default. In the default population map, all samples are auto-assigned to a single population (1).
     
 + `-M <integer>`: For **ustacks**. Maximum distance (in nucleotides) allowed between stacks. Default value = 2.
 
