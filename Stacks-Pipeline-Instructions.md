@@ -77,21 +77,21 @@ python Demultiplex_Trim.py -h
 
 #### Required Arguments:
 
-##### `-i <path-to-directory>` or `--indir <path-to-directory>`
+`-i <path-to-directory>` or `--indir <path-to-directory>`
 
 > **Required**: The full path to a directory which contains the subdirectories containing the fastq.gz sequencing files.
 
-##### `-o <path-to-directory>` or `--outdir <path-to-directory>`
+`-o <path-to-directory>` or `--outdir <path-to-directory>`
 
 > **Required**: The full path to an existing directory to write the demultiplexed and trimmed fastq files.
 
-##### `-b <integer>` or `--bases <integer>`
+`-b <integer>` or `--bases <integer>`
 
 > **Required**: Supply an integer representing the number of the first base to keep in the demultiplexed fq files, in order to remove the RAD cutsites from the processed reads. If using 'sbfI', it is 6 bp long, so enter 7.
 
 #### Optional Arguments:
 
-##### `-u <integer>` or `--umi <integer>`
+`-u <integer>` or `--umi <integer>`
 
 > **Optional**: Supply an integer representing the number of the first base to keep in the fastq.gz files, in order to remove the UMI (unique molecular identifier) from the reads. For example, if the UMI is 8 bp, enter 9.
 
