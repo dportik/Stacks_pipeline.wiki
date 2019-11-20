@@ -196,8 +196,11 @@ For this step the `Run_Stacks.py` script will be used. The intended purpose of t
 6. Run **populations**: Performs filtering tasks and ouputs phased haplotypes for all samples across all loci. The outputs of the populations module (specifically the `populations.haplotypes.tsv` files) are the targets for the subsequent steps.
 
 
+The `Run_Stacks.py` script was designed to take as input the directory containing all the demultiplexed and trimmed fastq files (the output from `Demultiplex_Trim.py`), copy those files to an analysis directory, and run the full Stacks workflow in the analysis directory. However, the script is extremely flexible and allows any Stacks module to be accessed directly, as well as certain chunks of the workflow (for example, run all steps beyond ustacks). 
 
+Running the script requires only two flags, the path to the directory to perform the Stacks analyses (`-o`), and the type of Stacks analysis to run (`-a`). However, most use-cases will require specifying where the starting fastq files are, using the optional `-i` flag. The fastq files located in the `-i` directory are then copied (and renamed) to the `-o` directory, and the copied files in the `-o` directory are used to run the Stacks analysis selected with the `-a` flag. 
 
+There are many optional flags that control the settings in one or more Stacks modules. Before providing examples of how to use the script, the complete set of arguments is explained below.
 
 **Mandatory Arguments:**
 
