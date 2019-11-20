@@ -133,7 +133,21 @@ would result in a second file called:
 
 ### Outputs
 
-The main outputs from the script will be the demultiplexed, trimmed fastq files. They will be written to output directory specified by the `-o` flag. These files should be used to for the next major step (Running Stacks <a name=RS></a>). 
+The main outputs from the script will be the demultiplexed, trimmed fastq files. They will be written to output directory specified by the `-o` flag. These files should be used to for the next major step ([Running Stacks](#RS)). The output fastq files will be labeled as `sample.trim.fastq`, where the `sample` component is the name provided in the `barcode.txt` file. For example:
+
+
+```
+Output-Fastq
+│
+├── din_9250.trim.fq
+├── din_9251.trim.fq
+├── din_9252.trim.fq
+├── hut_CD15010.trim.fq
+├── hut_CD15012.trim.fq
+├── hut_CFS1504g.trim.fq
+├── hut_CG15146.trim.fq
+```
+
 
 In addition to the fastq files, in each subdirectory will be a `process_radtags.log` file that summarizes information about each sample. In the main input directory (`-i`), a file called `Stacks_ProcessRadtags.log` will be present. It is a combination of all the log files, and will have information about every sample that was demultiplexed. Here is an example of the contents:
 
