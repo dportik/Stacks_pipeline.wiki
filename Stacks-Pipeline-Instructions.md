@@ -212,9 +212,9 @@ There are many optional flags that control the settings in one or more Stacks mo
 
 + `-i <path-to-directory>`: The full path to a directory which contains the starting fastq files, which are copied to the location specified by `-o` to run Stacks.
     
-+ `-t <integer>`: Specifies number of threads to use.
++ `-t <integer>`: Specifies the number of threads to use.
     
-+ `-p <path-to-file>`: **Affects all modules except ustacks.** Provide the full path to a custom population map file to use instead of the default. In the default population map, all samples are auto-assigned to a single population (1).
++ `-p <path-to-file>`: **Affects all modules except ustacks.** Provide the full path to a custom population map file to use instead of the default. In the default population map, all samples are auto-assigned to a single population that is labeled 1.
     
 + `-M <integer>`: **For ustacks**. Maximum distance (in nucleotides) allowed between stacks. Default value = 2.
 
@@ -237,6 +237,21 @@ There are many optional flags that control the settings in one or more Stacks mo
 + `--blacklist <path-to-file>`: **For populations**. Full path to a file containing blacklisted markers to be excluded from the export.
         
 + `-l <string>`: Add a unique label to end of Stacks pipeline log file name. Must use if running ustacks on multiple fastq file batches for a single project (different `-i`, same `-o`). to prevent log file overwriting.
+
+### Considerations for running Stacks
+
+Building a high quality SNP dataset with Stacks requires some careful considerations. As highlighted by [Paris et al. (2017)](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.12775), the main parameters affecting the resulting ddRADseq datasets are the `-m` and `-M` parameters used in **ustacks**, and the `-n` parameter used in **cstacks**. The `-m` parameter sets the minimum number of raw reads required to form a stack (a putative allele). The `-M` parameter
+sets the number of mismatches allowed between stacks (putative alleles) to merge them into a putative locus. The `-n` parameter sets the number of mismatches allowed between stacks (putative loci) during construction of the catalog. In this pipeline, all default values follow the recommendations of [Paris et al. (2017)](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.12775) (`-m 3`, `-M 2`, `-n 2`), but you may wish to change these values based on other considerations, including the read length, phylogenetic scope, and stringency required. Each of these parameters can be easily changed used the optional flags in this script (also labeled `-m`, `-M`, and `-n` for consistency). 
+
+In addition to these main parameters, a variety of filtering options are available in the **populations** module. The `-r` parameter controls the percentage of individuals **within** a population must possess a particular locus for it to be included. In this pipeline, several `-r` values are automatically run, including 10, 20, 30, 40, 50, 60, 70, 80, 90, and 100. Each `-r` value produces a distinct output directory where all the outputs from that particular **populations** run can be found, and all the output files are labeled using the r value. However, the `-R` option can be used instead, in which `-R` controls the minimum percentage of individuals **across** populations required to process a locus. To switch between `-r` and `-R`, the `--mintype` flag should be used. The default is to use `--mintype r`, but supplying `--mintype R` would invoke the `-R` setting in **populations** instead. Other filtering options are available in **populations**, including specifying a minor allele frequency (`--maf`) or a minor allele count (`--mac`), and supplying a whitelist of loci (`--whitelist`) or a blacklist of loci (`--blacklist`). There are no defaults set for these options, meaning they will not be used unless you supply the flag and the associated value or locus file. 
+
+
+
+
+### Running the script
+
+**1. Running the full Stacks workflow**
+
 
 
 [Back to top](#TOP)
