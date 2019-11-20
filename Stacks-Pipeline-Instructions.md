@@ -131,7 +131,40 @@ would result in a second file called:
 
 `FP5-ATCACG_S127_UMI_trimmed.fastq.gz`. 
 
+### Outputs
 
+The main outputs from the script will be the demultiplexed, trimmed fastq files. They will be written to output directory specified by the `-o` flag. These files should be used to for the next major step (Running Stacks <a name=RS></a>). 
+
+In addition to the fastq files, in each subdirectory will be a `process_radtags.log` file that summarizes information about each sample. In the main input directory (`-i`), a file called `Stacks_ProcessRadtags.log` will be present. It is a combination of all the log files, and will have information about every sample that was demultiplexed. Here is an example of the contents:
+
+```
+Barcode	Filename	Total	No_RadTag	Low_Quality	Retained
+AGTAAG	din_9250	228057	15443	34	212580
+ACTAGG	din_9251	2780362	83405	553	2696404
+AGCATT	din_9252	1316292	29878	241	1286173
+GTCTAT	hut_CD15010	712783	23747	154	688882
+GACCAA	hut_CD15012	1509790	60509	278	1449003
+CATCTC	hut_CFS1504g	40737	17595	8	23134
+TCTTAG	hut_CG15146	465987	16957	75	448955
+CAGATG	hut_CG15148	47307	46627	0	680
+GGGATA	hut_CG15149	1280957	54748	231	1225978
+CGAATG	hut_CRSN71	1209829	26465	232	1183132
+TAAGAC	hut_EBG1990	2326188	15370	450	2310368
+ATAACC	hut_MSK013	784996	42653	154	742189
+AACGGT	hut_MSK033	4119648	26256	829	4092563
+GACGTT	hut_MSK154	1384951	12539	286	1372126
+ATGTCC	hut_UMA1267	197453	13355	32	184066
+GCAGAA	hut_YOKO0382	1698448	35329	321	1662798
+TGGGAT	oc_GFMJ2364	2690018	44224	509	2645285
+TGTTGG	oc_GFMJ2427	114137	23849	22	90266
+TCAATC	oc_GFMJ2428	1369575	15558	276	1353741
+CGAAAC	oc_GFMJ2430	2395667	24170	451	2371046
+TCTGCT	oc_GFMJ2076	2693117	38798	513	2653806
+ACCAAA	oc_GFMJ2433	1971237	60042	408	1910787
+CCCATA	oc_GFMJ2459	2770265	18368	543	2751354
+```
+
+This file should be useful for initial troubleshooting. For example, making sure you trimmed the correct number of base pairs for the UMI and/or restriction cutsite!
 
 [Back to top](#TOP)
 
