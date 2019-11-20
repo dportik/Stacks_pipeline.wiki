@@ -315,11 +315,137 @@ Analysis
 
 In each of the populations output directories, there will be a `populations.haplotypes.tsv` file that is the target of the next step in the pipeline.
 
-#### The details...
+### Running the full Stacks workflow faster for big datasets
 
-Given the above command, I will walk through the details of how the script is executed. 
-First, the fastq files will get copied to the `Stacks-Run` directory before any other action is taken. They are also relabeled, such that `.trim` is removed from the filename, and just the sample name remains. We can expect the `Stacks-Run` directory to be populated with these relabeled files:
+Running the **ustacks** module sequentially on all the input fastq files can sometimes take a very long time. In general, it is the longest step to run in the Stacks workflow. For large datasets it is much more efficient to split the fastq files into smaller batches, and process them simultaneously. The `Run_Stacks.py` script makes it easy to accomplish this. To run an analysis like this you will first need to create a directory for each batch of fq files. Here is a relatively simple example:
 
+```
+Analysis
+│
+├── Fastq-1
+│	 ├── din_9250.trim.fq
+│	 └── din_9251.trim.fq
+│
+├── Fastq-2
+│	 ├── din_9252.trim.fq
+│	 └── hut_CD15010.trim.fq
+│
+├── Fastq-3
+│	 ├── hut_CFS1504g.trim.fq
+│	 └── hut_CG15146.trim.fq
+│
+├── Stacks-Run
+│
+```
+
+Then, for each of these directories you can execute the `Run_Stacks.py` script independently to run the **ustacks** component. Here is the command for the first batch:
+
+```
+python Run_Stacks.py -i /Analysis/Fastq-1 -o /Analysis/Stacks-Run -a ustacks --intid 1 -t 2 -l run1
+```
+
+Although I've left them out here, you can also include the other optional flags that affect ustacks (`-M`, `-m`) for this step. However, two other flags are necessary here: `-l` and `--intid`.
+
+The `-l` flag assigns a unique label to the `Stacks_pipeline.log` file. In this case it would create a log file called `Stacks_pipeline_run1.log`. Since we are going to be writing all outputs to the same directory, this prevents the log files from overwriting or clashing. 
+
+The `--intid` flag is important because every sample must receive a unique integer ID. In normal runs, this is assigned automatically to all samples sequentially starting with 1. Given that we are running these samples independently, we'll need to keep track of where to start the next batch. Given that there are only two samples in this directory, they will be assigned 1 and 2, so we will have to start from 3 for the next directory:
+
+```
+python Run_Stacks.py -i /Analysis/Fastq-2 -o /Analysis/Stacks-Run -a ustacks --intid 3 -t 2 -l run2
+```
+
+And for the last directory we will have to start with and ID integer of 5:
+
+```
+python Run_Stacks.py -i /Analysis/Fastq-3 -o /Analysis/Stacks-Run -a ustacks --intid 5 -t 2 -l run3
+```
+
+The runs will finish up and result in the following:
+
+```
+Analysis
+│
+├── Fastq-1
+│	 ├── din_9250.trim.fq
+│	 └── din_9251.trim.fq
+│
+├── Fastq-2
+│	 ├── din_9252.trim.fq
+│	 └── hut_CD15010.trim.fq
+│
+├── Fastq-3
+│	 ├── hut_CFS1504g.trim.fq
+│	 └── hut_CG15146.trim.fq
+│
+├── Stacks-Run
+│	 ├── Stacks_pipeline_run1.log
+│	 ├── Stacks_pipeline_run2.log
+│	 ├── Stacks_pipeline_run3.log
+│	 ├── din_9250.fq
+│	 ├── din_9250.alleles.tsv
+│	 ├── din_9250.snps.tsv
+│	 ├── din_9250.tags.tsv
+│	 ├── din_9251.fq
+│	 ├── din_9251.alleles.tsv
+│	 ├── din_9251.snps.tsv
+│	 ├── din_9251.tags.tsv
+│	 ├── din_9252.fq
+│	 ├── din_9252.alleles.tsv
+│	 ├── din_9252.snps.tsv
+│	 ├── din_9252.fq
+│	 ├── hut_CD15010.fq
+│	 ├── hut_CD15010.alleles.tsv
+│	 ├── hut_CD15010.snps.tsv
+│	 ├── hut_CD15010.tags.tsv
+│	 ├── hut_CFS1504g.fq
+│	 ├── hut_CFS1504g.alleles.tsv
+│	 ├── hut_CFS1504g.snps.tsv
+│	 ├── hut_CFS1504g.tags.tsv
+│	 ├── hut_CG15146.fq
+│	 ├── hut_CG15146.alleles.tsv
+│	 ├── hut_CG15146.snps.tsv
+│	 └── hut_CG15146.tags.tsv
+```
+
+Now all the ustacks output files are created, they are compatible, and they are in the same directory. The remaining portion of the Stacks workflow (all steps after ustacks) can then easily be run. In this example, we would use the following command:
+
+```
+python Run_Stacks.py -o /Analysis/Stacks-Run -a post-ustacks -t 6
+```
+
+And that's it! You should end up with a series of populations output directories. In each of the populations output directories, there will be a `populations.haplotypes.tsv` file that is the target of the next step in the pipeline.
+
+Note that in this example only a handful of samples were being used. In reality, it could be hundreds. Although this strategy will speed up processing with **ustacks**, there will also be a bottleneck with **cstacks** trying to load all the samples into the catalog. To save time on this step, the `--catnum` flag can be supplied with an integer to specify the number of samples used to build the catalog. If you have 300 samples, you can use `--catnum 50` to randomly select 50 samples (from the `population_map.txt` file) to build the catalog. This will save time, but potentially result in less loci versus using the full set. The loss is usually minor, but it depends on characteristics of your dataset and which samples happened to be selected. 
+
+### Running the partial Stacks workflow
+
+
+
+
+### The details...
+
+Here I will walk through the details of how the `-i -o -a full` version of the script is actually executed. 
+
+First, the fastq files in the `-i` directory will get copied to the `-o` directory before any other action is taken. They are also relabeled, such that `.trim` is removed from the filename, and just the sample name remains. We can expect the `-o` directory to be populated with these relabeled files. In the example below, we set `-i /Analysis/Output-Fastq` and `-o /Analysis/Stacks-Run`, and the following is the expected outcome:
+
+Starting directory structure:
+```
+Analysis
+│
+├── Output-Fastq
+│	├── din_9250.trim.fq
+│	├── din_9251.trim.fq
+│	├── din_9252.trim.fq
+│	├── hut_CD15010.trim.fq
+│	├── hut_CD15012.trim.fq
+│	├── hut_CFS1504g.trim.fq
+│	└── hut_CG15146.trim.fq
+│
+├── Stacks-Run
+│
+```
+
+Directory structure after copying is completed:
 ```
 Analysis
 │
@@ -343,7 +469,7 @@ Analysis
 │
 ```
 
-After the copying is completed, the following steps will be completed in order:
+After the copying is completed, the following steps will be completed in order using the `-o` directory (`/Analysis/Stacks-Run` in the example above):
 
 **1. ustacks** is run sequentially for every fastq file present. The default command used internally to call ustacks is:
 ```
