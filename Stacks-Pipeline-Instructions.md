@@ -276,7 +276,14 @@ We would use the following command to accomplish this task:
 python Run_Stacks.py -i /Analysis/Output-Fastq -o /Analysis/Stacks-Run -a full -t 4
 ```
 
-The `-t` flag simply specifies the number of threads to use, for various steps along the way. When this command is used, the fastq files will get copied to the `Stacks-Run` directory before any other action is taken. They are also relabeled, such that `.trim` is removed from the filename, and just the sample name remains. We can expect the `Stacks-Run` directory to be populated with these relabeled files:
+That's it! You should end up with lots of populations output directories that can then be used for the next step. 
+
+In the above command, the `-t` flag simply specifies the number of threads to use. This simple command may also include optional flags that affect **ustacks** (`-M`, `-m`), **cstacks** (`-n`, `--catnum`), and **populations** (`--maf`, `--mac`). 
+
+#### The details...
+
+Given the above command, I will walk through the details of how the script is executed. 
+First, the fastq files will get copied to the `Stacks-Run` directory before any other action is taken. They are also relabeled, such that `.trim` is removed from the filename, and just the sample name remains. We can expect the `Stacks-Run` directory to be populated with these relabeled files:
 
 ```
 Analysis
@@ -309,7 +316,7 @@ ustacks -f <fastq file> -i <automatic> -o <output directory specified> -M 2 -m 3
 ```
 The `-i` flag is set automatically, as files will assigned an integer ID in sequential order starting with 1. The ustacks -o flag is the same as the `-o` flag used in the script. The ustacks -M and -m flags have defaults that can be changed using the identical flag names (`-M` and `-m`) in the script. Finally, the ustacks -p flag sets the number of threads, which defaults to 1 unless the `-t` flag is supplied in the script.
 
-After **ustacks** is complete, there will be `sample.alleles.tsv`, `sample.snps.tsv`, and `sample.tags.tsv` files for each fastq file in the starting set.
+After **ustacks** is complete, there will be `sample.alleles.tsv`, `sample.snps.tsv`, and `sample.tags.tsv` files for each fastq file in the starting set. These must be present for the **cstacks** step to run.
 
 **2.** A population map file (`population_map.txt`) is automatically created based on the fastq files present. For example, if the directory contains:
 ```
@@ -333,7 +340,7 @@ cstacks -P <output directory specified> -M population_map.txt -p 1 -n 2
 ```
 By default, all samples are added to the catalog using the automatically generated `population_map.txt` file. The `--catnum` flag can be used to specify a particular number of samples to create the catalog instead. They will be randomly sampled from the population map. The cstacks -o flag is the same as the `-o` flag used in the script. The cstacks -n flag can be changed using the identical flag names (`-n`) in the script. The cstacks -p flag sets the number of threads, which defaults to 1 unless the `-t` flag is supplied in the script.
 
-After **cstacks** is complete, there will be a `catalog.alleles.tsv`, `catalog.snps.tsv`, and `catalog.tags.tsv` file present. 
+After **cstacks** is complete, there will be a `catalog.alleles.tsv`, `catalog.snps.tsv`, and `catalog.tags.tsv` file present. These must be present for the following step to run.
 
 **4. sstacks** is run to match loci for all samples. The default command used internally to call sstacks is: 
 ```
@@ -341,7 +348,7 @@ sstacks -P <output directory specified> -M population_map.txt -p 1
 ```
 The sstacks -o flag is the same as the `-o` flag used in the script. All samples in the `population_map.txt` file are screened against the catalog using the sstacks -M flag. The sstacks -p flag sets the number of threads, which defaults to 1 unless the `-t` flag is supplied in the script.
 
-After **sstacks** is complete, there will be a `sample.matches.tsv` file for every sample in the `population_map.txt` file.
+After **sstacks** is complete, there will be a `sample.matches.tsv` file for every sample in the `population_map.txt` file. These must be present for the following step to run.
 
 **5. tsv2bam** is run to create properly formatted files for the subsequent step. The default command used internally to call tsv2bam is: 
 ```
@@ -349,7 +356,7 @@ tsv2bam -P <output directory specified> -M population_map.txt -p 1
 ```
 The tsv2bam -o flag is the same as the `-o` flag used in the script. All samples in the `population_map.txt` file are included using the tsv2bam -M flag. The tsv2bam -p flag sets the number of threads, which defaults to 1 unless the `-t` flag is supplied in the script.
 
-After **tsv2bam** is complete, there will be a `sample.matches.bam` file for every sample in the `population_map.txt` file.
+After **tsv2bam** is complete, there will be a `sample.matches.bam` file for every sample in the `population_map.txt` file. These must be present for the following step to run.
 
 **6. gstacks** is run to aligns reads and genotype indivuals. The default command used internally to call gstacks is: 
 ```
@@ -357,9 +364,10 @@ gstacks -P <output directory specified> -M population_map.txt -p 1
 ```
 The gstacks -o flag is the same as the `-o` flag used in the script. All samples in the `population_map.txt` file are included using the gstacks -M flag. The gstacks -p flag sets the number of threads, which defaults to 1 unless the `-t` flag is supplied in the script.
 
+After **gstacks** is complete, there will be a `catalog.fa.gz`, `catalog.calls`, and `catalog.log.distribs` file present. These must be present for the following step to run.
 
 
-**7. populations** is run using several automatic values. The default command used internally to call gstacks is: 
+**7. populations** is run using several automatically set values for r or R, including 10, 20, 30, 40, 50, 60, 70, 80, 90, and 100.
 
 
 [Back to top](#TOP)
