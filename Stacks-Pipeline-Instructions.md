@@ -37,7 +37,7 @@ The `Demultiplex_Trim.py` script has three mandatory flags and one optional flag
 
 Before running the script, you will need to organize your sequence data. 
 
-### Organizing the sequencing data
+## Organizing the sequencing data
 
 This `Demultiplex_Trim.py` script is designed to run on an input directory that contains subdirectories. Each subdirectory should contain a `fastq.gz` sequencer file, and a corresponding barcode file called `barcode.txt`. The organizational structure should look like this:
 
@@ -79,9 +79,9 @@ GGGATA	hut_CG15149
 
 The barcode file must have the same name in each subdirectory (`barcode.txt`). The barcode file in a given subdirectory will only be used for the fastq.gz file also located in that directory.
 
-### Running the script
+## Running the script
 
-**1. Demultiplex and trim cutsites**
+### 1. Demultiplex and trim cutsites
 
 The basic routine involves demultiplexing all fastq.gz files and removing the RAD cutsites from the resulting demultiplexed fastq files. To perform this requires specifying the input directory (`-i`), output directory (`-o`), and number of bases to trim in the demultiplexed reads (`-b`). For example:
 
@@ -104,7 +104,7 @@ After demultiplexing, the equivalent command is used internally to call `fastx_t
 fastx_trimmer -Q33 -f <base position> -i <input fastq> -o <output fastq>
 ```
 
-**2. Remove UMIs, demultiplex, and trim cutsites**
+### 2. Remove UMIs, demultiplex, and trim cutsites
 
 In addition to the normal routine, there is an option to remove UMI sites from the raw reads before beginning the demultiplexing. In order to perform this, you will need to supply the `-u` flag with an appropriate integer. For example:
 
@@ -131,7 +131,7 @@ would result in a second file called:
 
 `FP5-ATCACG_S127_UMI_trimmed.fastq.gz`. 
 
-### Outputs
+## Outputs
 
 The main outputs from the script will be the demultiplexed, trimmed fastq files. They will be written to output directory specified by the `-o` flag. These files should be used to for the next major step ([Running Stacks](#RS)). The output fastq files will be labeled as `sample.trim.fastq`, where the `sample` component is the name provided in the `barcode.txt` file. For example:
 
@@ -238,7 +238,7 @@ There are many optional flags that control the settings in one or more Stacks mo
         
 + `-l <string>`: Add a unique label to end of Stacks pipeline log file name. Must use if running ustacks on multiple fastq file batches for a single project (different `-i`, same `-o`). to prevent log file overwriting.
 
-### Considerations for running Stacks
+## Considerations for running Stacks
 
 Building a high quality SNP dataset with Stacks requires some careful thought. As highlighted by [Paris et al. (2017)](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.12775), the main parameters affecting the resulting ddRADseq datasets are the `-m` and `-M` parameters used in **ustacks** and the `-n` parameter used in **cstacks**. The `-m` parameter sets the minimum number of raw reads required to form a stack (a putative allele). The `-M` parameter
 sets the number of mismatches allowed between stacks (putative alleles) to merge them into a putative locus. The `-n` parameter sets the number of mismatches allowed between stacks (putative loci) during construction of the catalog. In this pipeline, all default values follow the recommendations of [Paris et al. (2017)](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.12775) (`-m 3`, `-M 2`, `-n 2`), but you may wish to change these values based on other considerations, including the read length, phylogenetic scope, and/or stringency required. Each of these parameters can be easily changed using the optional flags in this script with a new value (also labeled `-m`, `-M`, and `-n` for consistency). 
@@ -248,9 +248,9 @@ In addition to these main parameters, a variety of filtering options are availab
 Other filtering options are available in **populations**, including specifying a minor allele frequency (`--maf`) or a minor allele count (`--mac`), and supplying a whitelist of loci (`--whitelist`) or a blacklist of loci (`--blacklist`). There are no defaults set for these options, meaning they will not be invoked unless you supply the flag and the associated value or file path. 
 
 
-### Running the script
+## Running the script
 
-**1. Running the full Stacks workflow, the simple way**
+### Running the full Stacks workflow, the simple way
 
 The original intention of this script was to process all the output fastq files produced by the `Demultiplex_Trim.py` script. Let's say the some output was produced by `Demultiplex_Trim.py` in the output directory called `Output-Fastq`, and we want to run the full Stacks workflow in the `Stacks-Run` directory:
 
@@ -303,7 +303,7 @@ Analysis
 
 After the copying is completed, the following steps will be completed in order:
 
-+ **ustacks** is run sequentially for every fastq file present. The default command used internally to call ustacks is:
+**1. ustacks** is run sequentially for every fastq file present. The default command used internally to call ustacks is:
 ```
 ustacks -f <fastq file> -i <automatic> -o <output directory specified> -M 2 -m 3 -p 1
 ```
@@ -311,7 +311,7 @@ The `-i` flag is set automatically, as files will assigned an integer ID in sequ
 
 After **ustacks** is complete, there will be `sample.alleles.tsv`, `sample.snps.tsv`, and `sample.tags.tsv` files for each fastq file in the starting set.
 
-+  A population map file (`population_map.txt`) is automatically created based on the fastq files present. For example, if the directory contains:
+**2.** A population map file (`population_map.txt`) is automatically created based on the fastq files present. For example, if the directory contains:
 ```
 ├── Stacks-Run
 │	├── din_9250.fq
@@ -327,7 +327,7 @@ din_9252	1
 ```
 The `population_map.txt` is used as a convenient way to reference all the samples for all downstream steps, rather than having to specify the samples individually in each module. If the `-p` flag is used with a user-supplied population map file, this step is skipped and that file will be used instead.
 
-+ **cstacks** is run to build the catalog. The default command used internally to call cstacks is: 
+**3. cstacks** is run to build the catalog. The default command used internally to call cstacks is: 
 ```
 cstacks -P <output directory specified> -M population_map.txt -p 1 -n 2
 ```
@@ -335,7 +335,7 @@ By default, all samples are added to the catalog using the automatically generat
 
 After **cstacks** is complete, there will be a `catalog.alleles.tsv`, `catalog.snps.tsv`, and `catalog.tags.tsv` file present. 
 
-+ **sstacks** is run to match loci for all samples. The default command used internally to call sstacks is: 
+**4. sstacks** is run to match loci for all samples. The default command used internally to call sstacks is: 
 ```
 sstacks -P <output directory specified> -M population_map.txt -p 1
 ```
@@ -343,7 +343,7 @@ The sstacks -o flag is the same as the `-o` flag used in the script. All samples
 
 After **sstacks** is complete, there will be a `sample.matches.tsv` file for every sample in the `population_map.txt` file.
 
-+ **tsv2bam** is run to create properly formatted files for the subsequent step. The default command used internally to call tsv2bam is: 
+**5. tsv2bam** is run to create properly formatted files for the subsequent step. The default command used internally to call tsv2bam is: 
 ```
 tsv2bam -P <output directory specified> -M population_map.txt -p 1
 ```
@@ -351,7 +351,7 @@ The tsv2bam -o flag is the same as the `-o` flag used in the script. All samples
 
 After **tsv2bam** is complete, there will be a `sample.matches.bam` file for every sample in the `population_map.txt` file.
 
-+ **gstacks** is run to aligns reads and genotype indivuals. The default command used internally to call gstacks is: 
+**6. gstacks** is run to aligns reads and genotype indivuals. The default command used internally to call gstacks is: 
 ```
 gstacks -P <output directory specified> -M population_map.txt -p 1
 ```
@@ -359,7 +359,7 @@ The gstacks -o flag is the same as the `-o` flag used in the script. All samples
 
 
 
-+ **populations** is run using several automatic values. The default command used internally to call gstacks is: 
+**7. populations** is run using several automatic values. The default command used internally to call gstacks is: 
 
 
 [Back to top](#TOP)
