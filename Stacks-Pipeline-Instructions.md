@@ -4,10 +4,10 @@
 
 Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be found here. Major steps of the pipeline are outlined below, and the links jump the relevant section for easy navigation.
 
-+ [**Demultiplexing and trimming**](#DT)
-+ [**Running Stacks**](#RS)
-+ [**Filtering tsv files**](#FTF)
-+ [**Converting filtered tsv files**](#CTF)
++ ### [**Demultiplexing and trimming**](#DT)
++ ### [**Running Stacks**](#RS)
++ ### [**Filtering tsv files**](#FTF)
++ ### [**Converting filtered tsv files**](#CTF)
 
 
 ---------------
@@ -246,8 +246,6 @@ sets the number of mismatches allowed between stacks (putative alleles) to merge
 In addition to these main parameters, a variety of filtering options are available in the **populations** module. The `-r` parameter controls the percentage of individuals **within** a population must possess a particular locus for it to be included. In this pipeline, several `-r` values are automatically run, including 10, 20, 30, 40, 50, 60, 70, 80, 90, and 100. Each `-r` value produces a distinct output directory where all the outputs from that particular **populations** run can be found, and all the output files are labeled using the r value. However, the `-R` option can be used instead, in which `-R` controls the minimum percentage of individuals **across** populations required to process a locus. To switch between `-r` and `-R`, the `--mintype` flag should be used. The default is to use `--mintype r`, but supplying `--mintype R` would invoke the `-R` setting in **populations** instead. Other filtering options are available in **populations**, including specifying a minor allele frequency (`--maf`) or a minor allele count (`--mac`), and supplying a whitelist of loci (`--whitelist`) or a blacklist of loci (`--blacklist`). There are no defaults set for these options, meaning they will not be used unless you supply the flag and the associated value or locus file. 
 
 
-
-
 ### Running the script
 
 **1. Running the full Stacks workflow**
@@ -258,7 +256,7 @@ In addition to these main parameters, a variety of filtering options are availab
 
 ---------------
 
-### **Filtering tsv files** <a name=FTF></a>
+# **Filtering tsv files** <a name=FTF></a>
 
 
 
@@ -266,4 +264,4 @@ In addition to these main parameters, a variety of filtering options are availab
 
 ---------------
 
-### **Converting filtered tsv files** <a name=CTF></a>
+# **Converting filtered tsv files** <a name=CTF></a>
