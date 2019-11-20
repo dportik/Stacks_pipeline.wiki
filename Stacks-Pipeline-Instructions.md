@@ -367,7 +367,36 @@ The gstacks -o flag is the same as the `-o` flag used in the script. All samples
 After **gstacks** is complete, there will be a `catalog.fa.gz`, `catalog.calls`, and `catalog.log.distribs` file present. These must be present for the following step to run.
 
 
-**7. populations** is run using several automatically set values for r or R, including 10, 20, 30, 40, 50, 60, 70, 80, 90, and 100.
+**7. populations** is run using several automatically set values for r or R, including 10, 20, 30, 40, 50, 60, 70, 80, 90, and 100. For each of these values, populations is executed and an output directory is created for that run within the `-o` directory. Sticking with the above example directory structure, this would result in:
+```
+├── Stacks-Run
+│	├── din_9250.fq
+│	├── din_9251.fq
+│	├── din_9252.fq
+│	│	
+│	├── Populations_r10
+│	│	└── outputs...
+│	│	
+│	├── Populations_r20
+│	│	└── outputs...
+│	│	
+│	├── Populations_r30
+│	│	└── outputs...
+│	│	
+│	├── Populations_r40
+│	│	└── outputs...
+│	│	
+│	├── Populations_r50
+│	│	└── outputs...
+```
+And so on.
+
+The default command will change based on the current r or R value. Here is an example based on the value of 20:
+```
+populations -P <output directory specified> -O Populations_r20 -M population_map.txt -t 1 -r 20 
+```
+
+The output files associated with each run include: `populations.log`, `populations.log.distribs`, `populations.sumstats.tsv`, `populations.hapstats.tsv`, `populations.sumstats_summary.tsv`, and `populations.haplotypes.tsv`. They are relabeled to include the particular r or R value. For example, `populations.haplotypes.tsv` becomes `populations_r20.haplotypes.tsv`. The `populations.haplotypes.tsv` contained in each of the output populations directories are the main target of interest for the downstream steps.
 
 
 [Back to top](#TOP)
