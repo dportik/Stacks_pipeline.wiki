@@ -214,27 +214,27 @@ There are many optional flags that control the settings in one or more Stacks mo
     
 + `-t <integer>`: Specifies number of threads to use.
     
-+ `-p <path-to-file>`: Provide the full path to a custom population map file to use instead of the default. In the default population map, all samples are auto-assigned to a single population (1).
++ `-p <path-to-file>`: **Affects all modules except ustacks.** Provide the full path to a custom population map file to use instead of the default. In the default population map, all samples are auto-assigned to a single population (1).
     
-+ `-M <integer>`: For **ustacks**. Maximum distance (in nucleotides) allowed between stacks. Default value = 2.
++ `-M <integer>`: **For ustacks**. Maximum distance (in nucleotides) allowed between stacks. Default value = 2.
 
-+ `-m <integer>`: For **ustacks**. Minimum depth of coverage required to create a stack. Default value = 3.
++ `-m <integer>`: **For ustacks**. Minimum depth of coverage required to create a stack. Default value = 3.
     
-+ `--intid <integer>`: For **ustacks**. Specify an integer ID to start at when labeling samples (overrides starting at 1). Useful for running ustacks on multiple fastq file batches for a single project (different `-i`, same `-o`).
++ `--intid <integer>`: **For ustacks**. Specify an integer ID to start at when labeling samples (overrides starting at 1). Useful for running ustacks on multiple fastq file batches for a single project (different `-i`, same `-o`).
     
-+ `-n <integer>`: For **cstacks**. Number of mismatches allowed between sample loci when building the catalog. Default value = 2.
++ `-n <integer>`: **For cstacks**. Number of mismatches allowed between sample loci when building the catalog. Default value = 2.
     
-+ `--catnum <integer>`: For **cstacks**. Specify the number of samples to build the catalog from, rather than use all samples. This many samples will be drawn randomly from the population map file.
++ `--catnum <integer>`: **For cstacks**. Specify the number of samples to build the catalog from, rather than use all samples. This many samples will be drawn randomly from the population map file.
     
-+ `--maf <float>`: For **populations**. Specify a minimum minor allele FREQUENCY (0 - 0.5) required to process a nucleotide site at a locus. 
++ `--maf <float>`: **For populations**. Specify a minimum minor allele FREQUENCY (0 - 0.5) required to process a nucleotide site at a locus. 
     
-+ `--mac <integer>`: For **populations**. Specify a minimum minor allele COUNT (an integer) required to process a nucleotide site at a locus. Setting to 2 eliminates singletons. 
++ `--mac <integer>`: **For populations**. Specify a minimum minor allele COUNT (an integer) required to process a nucleotide site at a locus. Setting to 2 eliminates singletons. 
     
-+ `--mintype <choice>`: For **populations**. Choices = *r*, *R*. Specify whether the minimum number of samples within a population (r) or across populations (R) should be used to process loci in populations. The R option should only be used when multiple populations are defined in a custom population map using `-p`. Default = r.
++ `--mintype <choice>`: **For populations**. Choices = *r*, *R*. Specify whether the minimum number of samples within a population (r) or across populations (R) should be used to process loci in populations. The R option should only be used when multiple populations are defined in a custom population map using `-p`. Default = r.
     
-+ `--whitelist <path-to-file>`: For **populations**. Full path to a file containing whitelisted markers to be included in the export.
++ `--whitelist <path-to-file>`: **For populations**. Full path to a file containing whitelisted markers to be included in the export.
     
-+ `--blacklist <path-to-file>`: For **populations**. Full path to a file containing blacklisted markers to be excluded from the export.
++ `--blacklist <path-to-file>`: **For populations**. Full path to a file containing blacklisted markers to be excluded from the export.
         
 + `-l <string>`: Add a unique label to end of Stacks pipeline log file name. Must use if running ustacks on multiple fastq file batches for a single project (different `-i`, same `-o`). to prevent log file overwriting.
 
