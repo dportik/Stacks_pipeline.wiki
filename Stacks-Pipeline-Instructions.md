@@ -196,7 +196,7 @@ For this step the `Run_Stacks.py` script will be used. The intended purpose of t
 6. Run **populations**: Performs filtering tasks and ouputs phased haplotypes for all samples across all loci. The outputs of the populations module (specifically the `populations.haplotypes.tsv` files) are the targets for the subsequent steps.
 
 
-The `Run_Stacks.py` script was designed to take as input the directory containing all the demultiplexed and trimmed fastq files (the output from `Demultiplex_Trim.py`), copy those files to an analysis directory, and run the full Stacks workflow in the analysis directory. However, the script is extremely flexible and allows any Stacks module to be accessed directly, as well as certain chunks of the workflow (for example, run all steps beyond ustacks). 
+The `Run_Stacks.py` script was designed to take as input the directory containing all the demultiplexed and trimmed fastq files (the output from `Demultiplex_Trim.py`), copy those files to an analysis directory, and run the full Stacks workflow in the analysis directory. A population map file is automatically generated, and it assigns all the fastq files to a single population. This map file is used to call all the samples for the post-ustacks steps. However, the script is extremely flexible and allows any Stacks module to be accessed directly, as well as certain chunks of the workflow (for example, run all steps beyond ustacks). A custom population map file can also be used instead. 
 
 Running the script requires only two flags, the path to the directory to perform the Stacks analyses (`-o`), and the type of Stacks analysis to run (`-a`). However, most use-cases will require specifying where the starting fastq files are, using the optional `-i` flag. The fastq files located in the `-i` directory are then copied (and renamed) to the `-o` directory, and the copied files in the `-o` directory are used to run the Stacks analysis selected with the `-a` flag. 
 
@@ -228,9 +228,9 @@ There are many optional flags that control the settings in one or more Stacks mo
     
 + `--maf <float>`: **For populations**. Specify a minimum minor allele FREQUENCY (0 - 0.5) required to process a nucleotide site at a locus. 
     
-+ `--mac <integer>`: **For populations**. Specify a minimum minor allele COUNT (an integer) required to process a nucleotide site at a locus. Setting to 2 eliminates singletons. 
++ `--mac <integer>`: **For populations**. Specify a minimum minor allele COUNT (an integer) required to process a nucleotide site at a locus. Setting to 2 should eliminate singletons. 
     
-+ `--mintype <choice>`: **For populations**. Choices = *r*, *R*. Specify whether the minimum number of samples within a population (r) or across populations (R) should be used to process loci in populations. The R option should only be used when multiple populations are defined in a custom population map using `-p`. Default = r.
++ `--mintype <choice>`: **For populations**. Choices = *r*, *R*. Specify whether the minimum percentage of samples **within** a population (r) or **across** populations (R) should be used to process loci. The R option should really only be used when multiple populations are defined in a custom population map using `-p`. Default = r.
     
 + `--whitelist <path-to-file>`: **For populations**. Full path to a file containing whitelisted markers to be included in the export.
     
@@ -240,17 +240,19 @@ There are many optional flags that control the settings in one or more Stacks mo
 
 ### Considerations for running Stacks
 
-Building a high quality SNP dataset with Stacks requires some careful considerations. As highlighted by [Paris et al. (2017)](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.12775), the main parameters affecting the resulting ddRADseq datasets are the `-m` and `-M` parameters used in **ustacks**, and the `-n` parameter used in **cstacks**. The `-m` parameter sets the minimum number of raw reads required to form a stack (a putative allele). The `-M` parameter
-sets the number of mismatches allowed between stacks (putative alleles) to merge them into a putative locus. The `-n` parameter sets the number of mismatches allowed between stacks (putative loci) during construction of the catalog. In this pipeline, all default values follow the recommendations of [Paris et al. (2017)](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.12775) (`-m 3`, `-M 2`, `-n 2`), but you may wish to change these values based on other considerations, including the read length, phylogenetic scope, and stringency required. Each of these parameters can be easily changed used the optional flags in this script (also labeled `-m`, `-M`, and `-n` for consistency). 
+Building a high quality SNP dataset with Stacks requires some careful thought. As highlighted by [Paris et al. (2017)](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.12775), the main parameters affecting the resulting ddRADseq datasets are the `-m` and `-M` parameters used in **ustacks** and the `-n` parameter used in **cstacks**. The `-m` parameter sets the minimum number of raw reads required to form a stack (a putative allele). The `-M` parameter
+sets the number of mismatches allowed between stacks (putative alleles) to merge them into a putative locus. The `-n` parameter sets the number of mismatches allowed between stacks (putative loci) during construction of the catalog. In this pipeline, all default values follow the recommendations of [Paris et al. (2017)](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.12775) (`-m 3`, `-M 2`, `-n 2`), but you may wish to change these values based on other considerations, including the read length, phylogenetic scope, and/or stringency required. Each of these parameters can be easily changed using the optional flags in this script with a new value (also labeled `-m`, `-M`, and `-n` for consistency). 
 
-In addition to these main parameters, a variety of filtering options are available in the **populations** module. The `-r` parameter controls the percentage of individuals **within** a population must possess a particular locus for it to be included. In this pipeline, several `-r` values are automatically run, including 10, 20, 30, 40, 50, 60, 70, 80, 90, and 100. Each `-r` value produces a distinct output directory where all the outputs from that particular **populations** run can be found, and all the output files are labeled using the r value. However, the `-R` option can be used instead, in which `-R` controls the minimum percentage of individuals **across** populations required to process a locus. To switch between `-r` and `-R`, the `--mintype` flag should be used. The default is to use `--mintype r`, but supplying `--mintype R` would invoke the `-R` setting in **populations** instead. Other filtering options are available in **populations**, including specifying a minor allele frequency (`--maf`) or a minor allele count (`--mac`), and supplying a whitelist of loci (`--whitelist`) or a blacklist of loci (`--blacklist`). There are no defaults set for these options, meaning they will not be used unless you supply the flag and the associated value or locus file. 
+In addition to these main parameters, a variety of filtering options are available in the **populations** module. The `-r` parameter controls the percentage of individuals **within** a population that must possess a particular locus for it to be included. In this pipeline, several `-r` values are automatically set, including 10, 20, 30, 40, 50, 60, 70, 80, 90, and 100. Each `-r` value produces a distinct output directory where all the outputs from that particular run can be found, and all the output files are labeled using the specific r value. However, the `-R` option can be used instead, in which `-R` controls the minimum percentage of individuals **across** populations required to process a locus. This option really only makes sense if you have supplied a custom population map (using the `-p` flag) and the custom map contains two or more populations. To switch between `-r` and `-R` settings, the `--mintype` flag should be used. The default is to use `--mintype r`, but supplying `--mintype R` would invoke the `-R` setting in **populations** instead. 
+
+Other filtering options are available in **populations**, including specifying a minor allele frequency (`--maf`) or a minor allele count (`--mac`), and supplying a whitelist of loci (`--whitelist`) or a blacklist of loci (`--blacklist`). There are no defaults set for these options, meaning they will not be invoked unless you supply the flag and the associated value or file path. 
 
 
 ### Running the script
 
-**1. Running the full Stacks workflow**
+#### 1. Running the full Stacks workflow, the simple way**
 
-
+The original intention of this script was to process all the output fastq files produced by the `Demultiplex_Trim.py` script. Let's say the following 
 
 [Back to top](#TOP)
 
