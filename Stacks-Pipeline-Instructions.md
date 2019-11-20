@@ -276,9 +276,44 @@ We would use the following command to accomplish this task:
 python Run_Stacks.py -i /Analysis/Output-Fastq -o /Analysis/Stacks-Run -a full -t 4
 ```
 
-That's it! You should end up with lots of populations output directories that can then be used for the next step. 
-
 In the above command, the `-t` flag simply specifies the number of threads to use. This simple command may also include optional flags that affect **ustacks** (`-M`, `-m`), **cstacks** (`-n`, `--catnum`), and **populations** (`--maf`, `--mac`). 
+
+And that's it! You should end up with a series of populations output directories that can then be used for the next step:
+
+```
+Analysis
+│
+├── Output-Fastq
+│	├── din_9250.trim.fq
+│	├── din_9251.trim.fq
+│	├── din_9252.trim.fq
+│	├── hut_CD15010.trim.fq
+│	├── hut_CD15012.trim.fq
+│	├── hut_CFS1504g.trim.fq
+│	└── hut_CG15146.trim.fq
+│
+├── Stacks-Run
+│	├── lots..
+│	├── of...
+│	├── files...
+│	│	
+│	├── Populations_r10
+│	│	└── outputs...
+│	│	
+│	├── Populations_r20
+│	│	└── outputs...
+│	│	
+│	├── Populations_r30
+│	│	└── outputs...
+│	│	
+│	├── Populations_r40
+│	│	└── outputs...
+│	│	
+│	├── Populations_r50
+│	│	└── outputs...
+```
+
+In each of the populations output directories, there will be a `populations.haplotypes.tsv` file that is the target of the next step in the pipeline.
 
 #### The details...
 
