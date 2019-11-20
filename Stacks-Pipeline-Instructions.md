@@ -1,4 +1,4 @@
-## Stacks Pipeline <a name=TOP></a>
+# Stacks Pipeline <a name=TOP></a>
 
 ---------------
 
@@ -12,7 +12,7 @@ Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be 
 
 ---------------
 
-## **Demultiplexing and trimming** <a name=DT></a>
+# **Demultiplexing and trimming** <a name=DT></a>
 
 For this step the `Demultiplex_Trim.py` script will be used. The script will perform the following tasks in order:
 
@@ -184,7 +184,7 @@ This file should be useful for initial troubleshooting. For example, making sure
 
 ---------------
 
-### **Running Stacks** <a name=RS></a>
+# **Running Stacks** <a name=RS></a>
 
 For this step the `Run_Stacks.py` script will be used. The intended purpose of the script is to automate the complete Stacks v2.4 workflow for a set of input fastq files. The Stacks workflow involves performing the following steps:
 
