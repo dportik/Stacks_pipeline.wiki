@@ -332,9 +332,18 @@ Analysis
 │	└── hut_CG15146.trim.fq
 │
 ├── Stacks-Run
-│	├── lots..
-│	├── of...
-│	├── files...
+│	├── din_9250.fq
+│	├── din_9251.fq
+│	├── din_9252.fq
+│	├── hut_CD15010.fq
+│	├── hut_CD15012.fq
+│	├── hut_CFS1504g.fq
+│	├── hut_CG15146.fq
+│	├──    and..
+│	├──    lots...
+│	├──    of..
+│	├──    other...
+│	├──    files...
 │	│	
 │	├── Populations_r10
 │	│	└── outputs...
