@@ -396,19 +396,19 @@ Although I've left them out here, you can also include the other optional flags 
 
 The `-l` flag assigns a unique label to the `Stacks_pipeline.log` file. In this case it would create a log file called `Stacks_pipeline_run1.log`. Since we are going to be writing all outputs to the same directory, this prevents the log files from overwriting or clashing. 
 
-The `--intid` flag is important because every sample must receive a unique integer ID. In normal runs, this is assigned automatically to all samples sequentially starting with 1. Given that we are running these samples independently, we'll need to keep track of where to start the next batch. Given that there are only two samples in this directory, they will be assigned 1 and 2, so we will have to start from 3 for the next directory:
+The `--intid` flag is important because every sample must receive a unique integer ID. In a typical run using all the fastq files, the script automatically assigns this number to the samples sequentially, starting with 1. Given that we are running these samples independently, this would mean there would be duplicates for ID 1 and 2. Instead of the automatic assignment of numbers, we'll need to keep track of where to start the next batch. Because there are two samples in the first directory (`Fastq-1`), they will be assigned ID 1 and 2, so we will have to start numbering with 3 for the next directory (`Fastq-2`):
 
 ```
 python Run_Stacks.py -i /Analysis/Fastq-2 -o /Analysis/Stacks-Run -a ustacks --intid 3 -t 2 -l run2
 ```
 
-And for the last directory we will have to start with and ID integer of 5:
+This will assign 3 and 4 to the samples here. And for the last directory we will have to start with and ID integer of 5:
 
 ```
 python Run_Stacks.py -i /Analysis/Fastq-3 -o /Analysis/Stacks-Run -a ustacks --intid 5 -t 2 -l run3
 ```
 
-The runs will finish up and result in the following:
+This guarantees that the final ustacks files will all have unique IDs, ranging from 1-6, and that they will be compatible when running the remaining Stacks modules. The ustacks processing would finish and result in the following output files in the `Stacks-Run` directory:
 
 ```
 Analysis
@@ -455,35 +455,39 @@ Analysis
 │	 └── hut_CG15146.tags.tsv
 ```
 
-Now all the ustacks output files are created, they are compatible, and they are in the same directory. The remaining portion of the Stacks workflow (all steps after ustacks) can then easily be run. In this example, we would use the following command:
+Now all the ustacks output files are created, they are compatible, and they are in the same directory. The remaining portion of the Stacks workflow (all steps after ustacks) can then be run using the `-a post-ustacks` option. In this example, we would use the following command:
 
 ```
 python Run_Stacks.py -o /Analysis/Stacks-Run -a post-ustacks -t 6
 ```
 
-And that's it! You should end up with a series of populations output directories. In each of the populations output directories, there will be a `populations.haplotypes.tsv` file that is the target of the next step in the pipeline. You can also include any number of the optional flags to change particular settings in **cstacks** or **populations**.
+And that's it! If all remaining modules run successfully you should end up with a series of populations output directories. In each of the populations output directories, there will be a `populations.haplotypes.tsv` file. These `haplotypes.tsv` files are the main targets of the next major step in the pipeline. You can also include any number of the optional flags to change particular settings in **cstacks** or **populations** when running `-a post-ustacks`.
 
-Note that in this example only a handful of samples were being used. In reality, it may be hundreds of samples. Although this strategy will speed up processing with **ustacks**, there can also be a bottleneck in **cstacks** if all the samples are used to create the loci catalog. To save time on this step, the `--catnum` flag can be supplied with an integer. The integer specifies the number of samples to use to build the catalog. If you have 300 samples, you can use `--catnum 50` to select 50 samples (drawn randomly from the `population_map.txt` file) to build the catalog. This will save time, but could potentially result in some loss of loci. The loss is typically minor, but it depends on characteristics of your dataset and which samples happened to be selected. For really big datasets, it is a much better option than using all the samples.
+Note that in this example only a handful of samples were being used. In reality, it may be hundreds of samples. Although this strategy will speed up processing with **ustacks**, there can also be a bottleneck in **cstacks**. Loading all the samples to create the catalog can take a considerable amount of time (and memory). To reduce the time used for **cstacks**, the `--catnum` flag can be supplied with an integer value. The integer specifies the number of samples to use to build the catalog. If you have 300 samples, you can use `--catnum 50` to select 50 samples to build the catalog. The samples are drawn randomly from the `population_map.txt` file (or a user-supplied map file). This will definitely save time, but it could potentially result in the loss of some loci (which are never added to the catalog). The data loss is typically minor, but it depends on the specific characteristics of each dataset and which samples happened to be selected. Regardless, for really big datasets this is strongly recommended.
 
-**Known bug with big datasets:** On many systems there is an upper limit on the number of files that can be open simultaneously. The **gstacks** module has the potential to exceed this limit and crash. A description of the problem, and its solution, are posted on the Stacks user group [here](https://groups.google.com/forum/#!msg/stacks-users/GZqJM_WkMhI/m9Hreg4oBgAJ). To prevent this issue, you can simply type:
+**Known bug with big datasets:** On many systems there is an upper limit to the number of files that can be open simultaneously. The **gstacks** module has the potential to exceed this limit and crash. A description of the problem, and its solution, are posted on the Stacks user group [here](https://groups.google.com/forum/#!msg/stacks-users/GZqJM_WkMhI/m9Hreg4oBgAJ). In short, to prevent this issue you can type:
 ```
 ulimit -n 4096
 ```
-into the terminal before you execute the `Run_Stacks.py` script. If **gstacks** crashes, it is quite easy to run **gstacks** and **populations** one after another using the `-a` flag and finish the analysis (see section below). 
+into the terminal *before* you execute the `Run_Stacks.py` script. If **gstacks** crashes with the error described above, it is quite easy to re-run **gstacks** and subsequently **populations**. They can be run one after another using the `-a` flag with the appropriate module option to finish the analysis. 
 
 
 ### Running the partial Stacks workflow <a name=RSRSWP></a>
 
-For various reasons, you may wish to run a single module in the Stacks workflow. This can be accomplished by specifying the module using the `-a` flag and one of the options (**ustacks**, **cstacks**, **sstacks**, **tsv2bam**, **gstacks**, **populations**). In general, the Stacks workflow generates outputs that are used for the next module. Therefore, any execution of the full or partial Stacks workflow is accompanied by a quick check to make sure that: 1) the requisite files are present, and 2) the output files of the current module do not yet exist. However, the check is not exhaustive.
+For various reasons, you may wish to run a single module in the Stacks workflow. This can be accomplished by specifying the module using the `-a` flag and one of the options (**ustacks**, **cstacks**, **sstacks**, **tsv2bam**, **gstacks**, **populations**). In general, the Stacks workflow generates outputs that are used for the next module. Therefore, any execution of the full or partial Stacks workflow is accompanied by a quick check to make sure that: 1) the requisite files are present, and 2) the output files of the current module do not yet exist. However, the check is not exhaustive. Use discretion when running a particular module.
 
-Unless specified otherwise, the population map is generated automatically and used for any of the steps invoked with the `-a` flag. If the `population_map.txt` is already present, it is removed and created new each time the `Run_Stacks.py` script is used. The details for how each of the specific Stacks modules is called is provided below. 
+Unless specified otherwise, the population map is generated automatically and used for any of the steps invoked with the `-a` flag. If the `population_map.txt` is already present, it is removed and created again each time the `Run_Stacks.py` script is used. 
+
+The details for how each of the specific Stacks modules is called is provided below. This can be helpful for understanding how each module is used, especially if you choose to run the workflow in small pieces.
 
 
 ### The details... <a name=RSSWD></a>
 
-There are a lot of internal functions and system calls happening when the `Run_Stacks.py` is run. Some of these details may be of particular interest, or you may be interested in what's happening behind the scenes. Here I provide an explicit walkthrough of how the main usage (using the `-i` `-o` and `-a full` flags) of the script is actually executed. 
+There are a lot of internal functions and system calls happening when the `Run_Stacks.py` is run. Some of these details may be of particular interest, or you may be interested in what's happening behind the scenes. Here I provide an explicit walkthrough of the main use-case for the script (e.g., using the `-i` `-o` and `-a full` flags). 
 
-First, the fastq files in the `-i` directory will get copied to the `-o` directory before any other action is taken. They are also relabeled, such that `.trim` is removed from the filename, and just the sample name remains. We can expect the `-o` directory to be populated with these relabeled files. In the example below, we set `-i /Analysis/Output-Fastq` and `-o /Analysis/Stacks-Run`, and the following is the expected outcome:
+First, the fastq files in the `-i` directory will get copied to the `-o` directory before any other action is taken. They are also relabeled, such that `.trim` is removed from the filename, and just the sample name remains. If you are using your own files (skipping the `Demultiplex_Trim.py` script), their names can be affected if they contain multiple `.` characters. Essentially, the file names are split using the `.` character, and the first component is written with the `.fq` extension. So, `din_9250.trim.fq` would become `din_9250.fq`, `Sample1.Lane2.Proj4.fq` would become `Sample1.fq`, and `MVZ2344XY.fq` would be unaffected and written as `MVZ2344XY.fq`. 
+
+We can expect the `-o` directory to be populated with these relabeled files. In the example below, we set `-i /Analysis/Output-Fastq` and `-o /Analysis/Stacks-Run`, and the following is the expected outcome:
 
 Starting directory structure:
 ```
