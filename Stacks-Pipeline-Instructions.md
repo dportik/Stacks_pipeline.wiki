@@ -14,12 +14,21 @@ Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be 
 
 # **Demultiplexing and trimming** <a name=DT></a>
 
+[**Script arguments**](#DTSA)
+[**Organizing the sequencing data**](#DTOSD)
+[**Running the script**](#DTRS)
+	1. [**Demultiplex and trim cutsites**](#DTDT)
+	2. [**Remove UMIs, demultiplex, and trim cutsites**](#DTUDT)
+[**Outputs**](#DTO)
+
 For this step the `Demultiplex_Trim.py` script will be used. The script will perform the following tasks in order:
 
 + Trim bases from the front of reads in fastq.gz files to remove unique molecular identifiers (UMIs). The length of the UMI is specified by the user. The `fastx_trimmer` program is used to trim bases. **This step is optional.**
 + Demultiplex all fastq.gz files using user-supplied barcode files and the `process_radtags` module of Stacks v2.4.
 + Trim bases from the front of reads in the demultiplexed fastq files to remove RAD cutsites. The length of the cutsites is specified by the user. The `fastx_trimmer` program is used to trim bases. 
 + All demultiplexed and trimmed fastq files are moved to the specified output directory.
+
+## Script arguments <a name=DTSA></a>
 
 The `Demultiplex_Trim.py` script has three mandatory flags and one optional flag:
 
@@ -37,7 +46,7 @@ The `Demultiplex_Trim.py` script has three mandatory flags and one optional flag
 
 Before running the script, you will need to organize your sequence data. 
 
-## Organizing the sequencing data
+## Organizing the sequencing data <a name=DTOSD></a>
 
 This `Demultiplex_Trim.py` script is designed to run on an input directory that contains subdirectories. Each subdirectory should contain a `fastq.gz` sequencer file, and a corresponding barcode file called `barcode.txt`. The organizational structure should look like this:
 
@@ -79,9 +88,9 @@ GGGATA	hut_CG15149
 
 The barcode file must have the same name in each subdirectory (`barcode.txt`). The barcode file in a given subdirectory will only be used for the fastq.gz file also located in that directory.
 
-## Running the script
+## Running the script <a name=DTRS></a>
 
-### 1. Demultiplex and trim cutsites
+### 1. Demultiplex and trim cutsites <a name=DTDT></a>
 
 The basic routine involves demultiplexing all fastq.gz files and removing the RAD cutsites from the resulting demultiplexed fastq files. To perform this requires specifying the input directory (`-i`), output directory (`-o`), and number of bases to trim in the demultiplexed reads (`-b`). For example:
 
@@ -104,7 +113,7 @@ After demultiplexing, the equivalent command is used internally to call `fastx_t
 fastx_trimmer -Q33 -f <base position> -i <input fastq> -o <output fastq>
 ```
 
-### 2. Remove UMIs, demultiplex, and trim cutsites
+### 2. Remove UMIs, demultiplex, and trim cutsites <a name=DTUDT></a>
 
 In addition to the normal routine, there is an option to remove UMI sites from the raw reads before beginning the demultiplexing. In order to perform this, you will need to supply the `-u` flag with an appropriate integer. For example:
 
@@ -131,7 +140,7 @@ would result in a second file called:
 
 `FP5-ATCACG_S127_UMI_trimmed.fastq.gz`. 
 
-## Outputs
+## Outputs <a name=DTO></a>
 
 The main outputs from the script will be the demultiplexed, trimmed fastq files. They will be written to output directory specified by the `-o` flag. These files should be used to for the next major step ([Running Stacks](#RS)). The output fastq files will be labeled as `sample.trim.fastq`, where the `sample` component is the name provided in the `barcode.txt` file. For example:
 
@@ -426,7 +435,9 @@ into the terminal before you execute the `Run_Stacks.py` script. If **gstacks** 
 
 ### Running the partial Stacks workflow
 
+For various reasons, you may wish to run a single module in the Stacks workflow. This can be accomplished by specifying the module using the `-a` flag and one of the options (**ustacks**, **cstacks**, **sstacks**, **tsv2bam**, **gstacks**, **populations**). In general, the Stacks workflow generates outputs that are used for the next module. Therefore, any execution of the full or partial Stacks workflow is accompanied by a quick check to make sure that: 1) the requisite files are present, and 2) the output files of the current module do not yet exist. However, the check is not exhaustive.
 
+Unless specified otherwise, the population map is generated automatically and used for any of the steps invoked with the `-a` flag. If the `population_map.txt` is already present, it is removed and created new each time the `Run_Stacks.py` script is used. The details for how each of the specific Stacks modules is called is provided below. 
 
 
 ### The details...
