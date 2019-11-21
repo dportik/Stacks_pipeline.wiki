@@ -667,6 +667,134 @@ Stacks Pipeline settings:
 
 # **Filtering tsv files** <a name=FTF></a>
 
+## Contents
+
+[**Overview**](#FTOV)
+
+[**Script arguments**](#FTSA)
+	
+[**Outputs**](#RSO) <a name=RSO></a>
+
+## Overview <a name=FTOV></a>
+
+For this step the `Filter_All_tsv.py` script will be used. After the **populations** module has been run using a variety of r or R values, there are corresponding `populations.haplotypes.tsv` files in each of the directories. The purpose of `Filter_All_tsv.py` is to filter all the `populations.haplotypes.tsv` files to remove invariant, 'blank', and non-biallelic loci, and then select a single SNP per locus. The SNP selection method is set by the `-s` flag, and allows selecting the first SNP or a random SNP. 
+
+Missing data levels are then calculated on a per sample basis, and a maximum level of missing data per sample can be enforced using the `-m` flag. Samples above the missing data threshold are removed. After, the loci are re-examined and any loci that have been made invariant by the removal of these samples are discarded. Including the `--remove_singletons` flag will also cause singletons to be removed at this step. A singleton is when only one sample possesses a variant base for the SNP site (homozygous or heterozygous) chosen for a locus. Removing singletons appears to reduce errors in model-based clustering methods (Structure, Admixture, etc.), as proposed by [Linck & Battey (2019)](https://onlinelibrary.wiley.com/doi/abs/10.1111/1755-0998.12995).
+
+This script is meant to run on a directory (`-i`) containing the output of the `Run_Stacks.py` script, in which separate subdirectories were created for each population analysis (one for each r or R value). In other words, the `Filter_All_tsv.py` `-i` directory should be the `Run_Stacks.py` `-o` directory. All of the filtering actions described above will be performed on each of the `populations.haplotypes.tsv` files across all the populations subdirectories. Given the following example:
+
+```
+Analysis1
+│
+├── Stacks-Run
+│	├── din_9250.fq
+│	├── din_9251.fq
+│	├── din_9252.fq
+│	│	
+│	├── Populations_r10
+│	│	└── outputs...
+│	│	
+│	├── Populations_r20
+│	│	└── outputs...
+│	│	
+│	├── Populations_r30
+│	│	└── outputs...
+│	│	
+│	├── Populations_r40
+│	│	└── outputs...
+│	│	
+│	├── Populations_r50
+│	│	└── outputs...
+```
+
+The `-i` directory specified should be `-i /Anlaysis1/Stacks-Run`.
+
+Different missing data values (`-m`) can be run to see the outcome on the number of samples and loci. The output files from each `-m` value will be labeled using the value to prevent overwriting. These outputs are always written to the populations subdirectories. Running the next major step will summarize results for all the filtered datasets, so it is ideal to run multiple `-m` values for the same input directory (`-i`).
+
+## Script Arguments <a name=FTSA></a>
+
+**Mandatory Arguments:**
+
++ `-i <path-to-directory>`: The full path to the directory which contains all of the populations output directories produced by Run_Stacks.py.
+
++ `-m <integer>`: The maximum missing data percent to allow in a sample. For example, entering 40 would include all samples with <40 perc missing data and exclude all samples with >40 perc missing data.
+
++ `-s <choice>`: Choices = *first*, *random*. Specify whether to choose the first SNP or a random SNP from each available locus.
+
+**Optional Arguments**:
+
++ `--remove_singletons`: After removal of samples failing missing data threshold, exclude loci with singleton SNPs.
+
+
+## Outputs <a name=RSO></a>
+
+In each of the populations subdirectory, the output files include:
+
++ `populations_XX.haplotypes.filtered_#.tsv`: A filtered tsv file that is the target for the next major step.
+
++ `Filter_All_tsv.#.log`: A general log file containing the information printed to the screen.
+
++ `SNP_distributions.#.log`: A SNP site distribution file. This is a record of the number of available SNP sites per locus, across all loci.
+
++ `Initial_Missing_Data_Per_Sample.#.log`: The calculated missing data level for all samples prior to any filtering steps.
+
++ `Final_Missing_Data_Per_Sample.#.log`: The calculated missing data level for all samples retained after all filtering steps are completed.
+
+Portions of the output file names (#) are filled by the argument values used to run the script, and the other portion (XX) is filled by the r or R value of the populations directory. This means different values of per sample missing data (-m) can be run on the same input directory. Each `-m` value will produce unique output files (rather than causing overwriting).
+
+In the input directory (`-i`) a main summary file is written (`Filter_All_tsv.summary.#.log`). This file contains the settings used to run `Filter_All_tsv.py` along with summaries of the filtering steps for each populations tsv file found. Here is an example of the contents:
+
+```
+Filter_All_tsv settings:
+
+-i (indir): /Volumes/West_Africa/West_Africa/Hyperolius-Merged/4-post-ustacks-L5andOld
+-m (missingdata): 70
+-s (snpselection): random
+
+================================================================================
+
+
+Filtering summary for: populations_r10.haplotypes.tsv
+
+Number of starting loci: 70,676
+Number of 'blank' loci: 3,315
+Number of invariant loci: 7,544
+Number of loci with >2 haplotypes per sample: 0
+Number of non-biallelic loci: 0
+Remaining loci: 59,817
+
+24 samples PASSED missing data threshold (<70% missing)
+
+232 samples FAILED missing data threshold (>=70% missing)
+
+Number of newly invariant or singleton loci removed: 47,069
+
+Final number of loci: 12,748
+
+------------------------------------------------------------------------------------------
+
+
+Filtering summary for: populations_r20.haplotypes.tsv
+
+Number of starting loci: 26,279
+Number of 'blank' loci: 1,000
+Number of invariant loci: 1,210
+Number of loci with >2 haplotypes per sample: 0
+Number of non-biallelic loci: 0
+Remaining loci: 24,069
+
+163 samples PASSED missing data threshold (<70% missing)
+
+93 samples FAILED missing data threshold (>=70% missing)
+
+Number of newly invariant or singleton loci removed: 5,317
+
+Final number of loci: 18,752
+
+------------------------------------------------------------------------------------------
+
+....
+```
 
 
 [Back to top](#TOP)
