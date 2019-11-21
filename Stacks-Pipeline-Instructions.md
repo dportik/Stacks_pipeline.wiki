@@ -16,6 +16,8 @@ Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be 
 
 ## Contents
 
+[**OVerview**](#DTOV)
+
 [**Script arguments**](#DTSA)
 
 [**Organizing the sequencing data**](#DTOSD)
@@ -26,7 +28,7 @@ Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be 
 	
 [**Outputs**](#DTO)
 
-## Overview
+## Overview <a name=DTOV></a>
 
 For this step the `Demultiplex_Trim.py` script will be used. The script will perform the following tasks in order:
 
