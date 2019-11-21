@@ -677,11 +677,11 @@ Stacks Pipeline settings:
 
 ## Overview <a name=FTOV></a>
 
-For this step the `Filter_All_tsv.py` script will be used. After the **populations** module has been run using a variety of r or R values, there are corresponding `populations.haplotypes.tsv` files in each of the directories. The purpose of `Filter_All_tsv.py` is to filter all the `populations.haplotypes.tsv` files to remove invariant, 'blank', and non-biallelic loci, and then select a single SNP per locus. The SNP selection method is set by the `-s` flag, and allows selecting the first SNP or a random SNP. 
+For this step the `Filter_All_tsv.py` script will be used. After the **populations** module has been run using a variety of r or R values, there are corresponding `populations.haplotypes.tsv` files in each of the resulting populations subdirectories. The purpose of `Filter_All_tsv.py` is to filter all the `populations.haplotypes.tsv` files to remove invariant, 'blank', and non-biallelic loci, select a single SNP per locus, and filter samples based on a missing data threshold set by the user. 
 
-Missing data levels are then calculated on a per sample basis, and a maximum level of missing data per sample can be enforced using the `-m` flag. Samples above the missing data threshold are removed. After, the loci are re-examined and any loci that have been made invariant by the removal of these samples are discarded. Including the `--remove_singletons` flag will also cause singletons to be removed at this step. A singleton is when only one sample possesses a variant base for the SNP site (homozygous or heterozygous) chosen for a locus. Removing singletons appears to reduce errors in model-based clustering methods (Structure, Admixture, etc.), as proposed by [Linck & Battey (2019)](https://onlinelibrary.wiley.com/doi/abs/10.1111/1755-0998.12995).
+The SNP selection method is set by the `-s` flag, and allows selection of the first SNP or a random SNP. Missing data levels are calculated on a per sample basis, and a maximum level of percent missing data per sample can be enforced using the `-m` flag. Samples above the missing data threshold are removed. After, the loci are re-examined, and any loci that are rendered invariant by the removal of samples are discarded. The `--remove_singletons` flag can also be included, and if so it will also cause singletons to be removed at this step. A singleton is when only one sample possesses a variant base for the SNP site (homozygous or heterozygous). Removing singletons appears to reduce errors in model-based clustering methods (Structure, Admixture, etc.), as outlined by [Linck & Battey (2019)](https://onlinelibrary.wiley.com/doi/abs/10.1111/1755-0998.12995).
 
-This script is meant to run on a directory (`-i`) containing the output of the `Run_Stacks.py` script, in which separate subdirectories were created for each population analysis (one for each r or R value). In other words, the `Filter_All_tsv.py` `-i` directory should be the `Run_Stacks.py` `-o` directory. All of the filtering actions described above will be performed on each of the `populations.haplotypes.tsv` files across all the populations subdirectories. Given the following example:
+The `Filter_All_tsv.py` script is intended to run on a directory (`-i`) containing the output of the `Run_Stacks.py` script, in which separate subdirectories were created for each population analysis (one for each r or R value). In other words, the `Filter_All_tsv.py` `-i` directory should be the `Run_Stacks.py` `-o` directory. Given the following example:
 
 ```
 Analysis1
@@ -707,17 +707,17 @@ Analysis1
 │	│	└── outputs...
 ```
 
-The `-i` directory specified should be `-i /Anlaysis1/Stacks-Run`.
+The `-i` directory specified should be `-i /Anlaysis1/Stacks-Run`. All of the filtering actions described above will be performed for each of the `populations.haplotypes.tsv` files found across the populations subdirectories.
 
-Different missing data values (`-m`) can be run to see the outcome on the number of samples and loci. The output files from each `-m` value will be labeled using the value to prevent overwriting. These outputs are always written to the populations subdirectories. Running the next major step will summarize results for all the filtered datasets, so it is ideal to run multiple `-m` values for the same input directory (`-i`).
+The `Filter_All_tsv.py` script can be run with different missing data values (`-m`) to see the effect on the number of samples and loci retained. The output files from each `-m` value are labeled using the value. This serves to prevent overwriting of output files. Running the next major step ([**Converting filtered tsv files**](#CTF)) will summarize results for all the filtered datasets, so it is actually ideal to run multiple `-m` values for the same input directory (`-i`).
 
 ## Script Arguments <a name=FTSA></a>
 
 **Mandatory Arguments:**
 
-+ `-i <path-to-directory>`: The full path to the directory which contains all of the populations output directories produced by Run_Stacks.py.
++ `-i <path-to-directory>`: The full path to the directory which contains all of the populations output directories produced by `Run_Stacks.py`.
 
-+ `-m <integer>`: The maximum missing data percent to allow in a sample. For example, entering 40 would include all samples with <40 perc missing data and exclude all samples with >40 perc missing data.
++ `-m <integer>`: The maximum missing data percent to allow in a sample. For example, entering 40 would **include** all samples with **<40%** missing data and **remove** all samples with **>40%** missing data.
 
 + `-s <choice>`: Choices = *first*, *random*. Specify whether to choose the first SNP or a random SNP from each available locus.
 
@@ -728,9 +728,11 @@ Different missing data values (`-m`) can be run to see the outcome on the number
 
 ## Outputs <a name=RSO></a>
 
+Portions of the output file names (indicated by `#` below) are filled by the argument values used to run the script, and the other portion (indicated by `XX` below) is filled by the r or R value of the populations directory. This means different values of per sample missing data (-m) can be run on the same input directory. Each `-m` value will produce unique output files (rather than causing overwriting).
+
 In each of the populations subdirectory, the output files include:
 
-+ `populations_XX.haplotypes.filtered_#.tsv`: A filtered tsv file that is the target for the next major step.
++ `populations_XX.haplotypes.filtered_#.tsv`: A filtered tsv file that is the target for the next major step, [**Converting filtered tsv files**](#CTF).
 
 + `Filter_All_tsv.#.log`: A general log file containing the information printed to the screen.
 
@@ -740,9 +742,7 @@ In each of the populations subdirectory, the output files include:
 
 + `Final_Missing_Data_Per_Sample.#.log`: The calculated missing data level for all samples retained after all filtering steps are completed.
 
-Portions of the output file names (#) are filled by the argument values used to run the script, and the other portion (XX) is filled by the r or R value of the populations directory. This means different values of per sample missing data (-m) can be run on the same input directory. Each `-m` value will produce unique output files (rather than causing overwriting).
-
-In the input directory (`-i`) a main summary file is written (`Filter_All_tsv.summary.#.log`). This file contains the settings used to run `Filter_All_tsv.py` along with summaries of the filtering steps for each populations tsv file found. Here is an example of the contents:
+A main summary file(`Filter_All_tsv.summary.#.log`) is written to the input directory (`-i`). This file contains the settings used to run `Filter_All_tsv.py` along with summaries of the filtering steps for each populations tsv file found. Here is an example of the contents:
 
 ```
 Filter_All_tsv settings:
@@ -795,6 +795,7 @@ Final number of loci: 18,752
 
 ....
 ```
+
 
 
 [Back to top](#TOP)
