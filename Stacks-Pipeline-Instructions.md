@@ -16,7 +16,7 @@ Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be 
 
 ## Contents
 
-[**OVerview**](#DTOV)
+[**Overview**](#DTOV)
 
 [**Script arguments**](#DTSA)
 
@@ -204,6 +204,26 @@ This file should be useful for initial troubleshooting. For example, making sure
 
 # **Running Stacks** <a name=RS></a>
 
+## Contents
+
+[**Overview**](#RSOV)
+
+[**Script arguments**](#RSSA)
+
+[**Considerations for running Stacks**](#RSCRS)
+
+[**Running the full Stacks workflow, the simple way**](#RSRSWS)
+	
+[**Running the full Stacks workflow for big datasets**](#RSRSWB)
+	 
+[**Running the partial Stacks workflow**](#RSRSWP)
+
+[**Stacks workflow details...**](#RSSWD)
+
+[**Outputs**](#RSO) <a name=RSO></a>
+
+## Overview <a name=RSOV></a>
+
 For this step the `Run_Stacks.py` script will be used. The intended purpose of the script is to automate the complete Stacks v2.4 workflow for a set of input fastq files. The Stacks workflow involves performing the following steps:
 
 1. Run **ustacks**: Takes a fastq file and aligns the reads into stacks, forms putative loci, and identifies SNPs. This is performed independently for each fastq file. 
@@ -213,12 +233,13 @@ For this step the `Run_Stacks.py` script will be used. The intended purpose of t
 5. Run **gstacks**: On a per locus basis, aligns reads from all samples to identify SNPs genotype individuals, and phase SNPs into set of haplotypes.
 6. Run **populations**: Performs filtering tasks and ouputs phased haplotypes for all samples across all loci. The outputs of the populations module (specifically the `populations.haplotypes.tsv` files) are the targets for the subsequent steps.
 
-
 The `Run_Stacks.py` script was designed to take as input the directory containing all the demultiplexed and trimmed fastq files (the output from `Demultiplex_Trim.py`), copy those files to an analysis directory, and run the full Stacks workflow in the analysis directory. A population map file is automatically generated, and it assigns all the fastq files to a single population. This map file is used to call all the samples for the post-ustacks steps. However, the script is extremely flexible and allows any Stacks module to be accessed directly, as well as certain chunks of the workflow (for example, run all steps beyond ustacks). A custom population map file can also be used instead. 
 
 Running the script requires only two flags, the path to the directory to perform the Stacks analyses (`-o`), and the type of Stacks analysis to run (`-a`). However, most use-cases will require specifying where the starting fastq files are, using the optional `-i` flag. The fastq files located in the `-i` directory are then copied (and renamed) to the `-o` directory, and the copied files in the `-o` directory are used to run the Stacks analysis selected with the `-a` flag. 
 
 There are many optional flags that control the settings in one or more Stacks modules. Before providing examples of how to use the script, the complete set of arguments is explained below.
+
+## Script Arguments <a name=RSSA></a>
 
 **Mandatory Arguments:**
 
@@ -256,7 +277,7 @@ There are many optional flags that control the settings in one or more Stacks mo
         
 + `-l <string>`: Add a unique label to end of Stacks pipeline log file name. Must use if running ustacks on multiple fastq file batches for a single project (different `-i`, same `-o`). to prevent log file overwriting.
 
-## Considerations for running Stacks
+## Considerations for running Stacks <a name=RSCRS></a>
 
 Building a high quality SNP dataset with Stacks requires some careful thought. As highlighted by [Paris et al. (2017)](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.12775), the main parameters affecting the resulting ddRADseq datasets are the `-m` and `-M` parameters used in **ustacks** and the `-n` parameter used in **cstacks**. The `-m` parameter sets the minimum number of raw reads required to form a stack (a putative allele). The `-M` parameter
 sets the number of mismatches allowed between stacks (putative alleles) to merge them into a putative locus. The `-n` parameter sets the number of mismatches allowed between stacks (putative loci) during construction of the catalog. In this pipeline, all default values follow the recommendations of [Paris et al. (2017)](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.12775) (`-m 3`, `-M 2`, `-n 2`), but you may wish to change these values based on other considerations, including the read length, phylogenetic scope, and/or stringency required. Each of these parameters can be easily changed using the optional flags in this script with a new value (also labeled `-m`, `-M`, and `-n` for consistency). 
@@ -268,7 +289,7 @@ Other filtering options are available in **populations**, including specifying a
 
 ## Running the script
 
-### Running the full Stacks workflow, the simple way
+### Running the full Stacks workflow, the simple way <a name=RSRSWS></a>
 
 The original intention of this script was to process all the output fastq files produced by the `Demultiplex_Trim.py` script. Let's say the some output was produced by `Demultiplex_Trim.py` in the output directory called `Output-Fastq`, and we want to run the full Stacks workflow in the `Stacks-Run` directory:
 
@@ -333,7 +354,7 @@ Analysis
 
 In each of the populations output directories, there will be a `populations.haplotypes.tsv` file that is the target of the next step in the pipeline.
 
-### Running the full Stacks workflow for big datasets
+### Running the full Stacks workflow for big datasets <a name=RSRSWB></a>
 
 Running the **ustacks** module sequentially on all the input fastq files can sometimes take a very long time. In general, it is the longest step to run in the Stacks workflow. For large datasets it is much more efficient to split the fastq files into smaller batches, and process them simultaneously. The `Run_Stacks.py` script makes it easy to accomplish this. To run an analysis like this you will first need to create a directory for each batch of fq files. Here is a relatively simple example:
 
@@ -442,14 +463,14 @@ ulimit -n 4096
 into the terminal before you execute the `Run_Stacks.py` script. If **gstacks** crashes, it is quite easy to run **gstacks** and **populations** one after another using the `-a` flag and finish the analysis (see section below). 
 
 
-### Running the partial Stacks workflow
+### Running the partial Stacks workflow <a name=RSRSWP></a>
 
 For various reasons, you may wish to run a single module in the Stacks workflow. This can be accomplished by specifying the module using the `-a` flag and one of the options (**ustacks**, **cstacks**, **sstacks**, **tsv2bam**, **gstacks**, **populations**). In general, the Stacks workflow generates outputs that are used for the next module. Therefore, any execution of the full or partial Stacks workflow is accompanied by a quick check to make sure that: 1) the requisite files are present, and 2) the output files of the current module do not yet exist. However, the check is not exhaustive.
 
 Unless specified otherwise, the population map is generated automatically and used for any of the steps invoked with the `-a` flag. If the `population_map.txt` is already present, it is removed and created new each time the `Run_Stacks.py` script is used. The details for how each of the specific Stacks modules is called is provided below. 
 
 
-### The details...
+### The details... <a name=RSSWD></a>
 
 There are a lot of internal functions and system calls happening when the `Run_Stacks.py` is run. Some of these details may be of particular interest, or you may be interested in what's happening behind the scenes. Here I provide an explicit walkthrough of how the main usage (using the `-i` `-o` and `-a full` flags) of the script is actually executed. 
 
@@ -585,6 +606,46 @@ populations -P <output directory specified> -O Populations_r20 -M population_map
 ```
 
 The output files associated with each run include: `populations.log`, `populations.log.distribs`, `populations.sumstats.tsv`, `populations.hapstats.tsv`, `populations.sumstats_summary.tsv`, and `populations.haplotypes.tsv`. They are relabeled to include the particular r or R value. For example, `populations.haplotypes.tsv` becomes `populations_r20.haplotypes.tsv`. The `populations.haplotypes.tsv` contained in each of the output populations directories are the main target of interest for the downstream steps.
+
+## Outputs <a name=RSO></a>
+
+The main outputs for the next major step are in the directories created from each run of **populations**, as described above. These include the `populations.haplotypes.tsv` files. The outputs from the other individual Stacks modules are described above, but are not used for the next step.
+
+In addition to files generated by Stacks, there is a log file written when the `Run_Stacks.py` script is executed. By default, this file is called `Stacks_pipeline.log`, but this name can be amended by including the `-l` flag with a string. This log file contains information on the settings used (all the flags) to run the script, along with the EXACT commands used to execute each module in Stacks. It also provides the times steps were executed and completed. This information can be valuable for tracking which settings were used, and the relative timing of steps. An example of the contents is provided below:
+
+```
+Run executed: 2019-11-20 13:37:22.123817
+
+Stacks Pipeline settings:
+-o (outdir): /Volumes/West_Africa/West_Africa/Hyperolius-Merged/4-post-ustacks-L5andOld
+-a (analysis): post-ustacks
+-i (indir): None
+-t (threads): 4
+-p (popmap): None
+-M (maxdist): 2
+-m (mindepth): 3
+--intid (id int start): None
+-n (nmismatch): 3
+--catnum: 50
+--maf (minor allele freq): None
+--mac (minor allele count): 2
+--mintype (r or R): r
+--whitelist: None
+--blacklist: None
+-l (logstring): None
+
+2019-11-20 13:37:24.182604: Executed cstacks: cstacks -s din_CAS254137 -s hut_MSK154 -s hut_UTEP21452 -s hut_UTEP21453 -s hut_UTEP21456 -s hut_UTEP21460 -s hut_UTEP21461 -s hut_UTEP21466 -s hut_YOKO0382 -s hut_ZTNA415 -s oc_GFMJ1074 -s oc_GFMJ1317 -s oc_GFMJ1525 -s oc_GFMJ2185 -s oc_GFMJ2186 -s oc_GFMJ2470 -s oc_GFMJ2649 -s oc_GFMJ983 -s oc_MH0420 -s oc_TKM549 -s occ_CAR023 -s occ_CAS254057 -s occ_CAS254058 -s occ_CD14030 -s occ_CU14893 -s occ_CU15082 -s occ_CU15087 -s occ_CU15205 -s occ_CU15246 -s occ_IRSEN -s occ_JK717 -s occ_MVZ234779 -s occ_MVZ234782 -s occ_NMP6V74700 -s occ_NMP6V775152 -s tub_CAS207703 -s tub_CAS207714 -s tub_CAS207738 -s tub_CAS253398 -s tub_CAS253399 -s tub_CU14912 -s tub_CU14914 -s tub_CU14915 -s tub_CU15144 -s tub_CU15513 -s tub_CU15969 -s tub_GA100 -s tub_GFMJ1076 -s tub_GFMJ1077 -s tub_GFMJ1522 -p 4 -n 3
+2019-11-20 14:20:37.581282: Completed cstacks: Elapsed time: 0:43:13.564533  (H:M:S)
+
+2019-11-20 14:20:38.600050: Executed sstacks: sstacks -P /Volumes/West_Africa/West_Africa/Hyperolius-Merged/4-post-ustacks-L5andOld -M /Volumes/West_Africa/West_Africa/Hyperolius-Merged/4-post-ustacks-L5andOld/population_map.txt -p 4
+2019-11-20 14:57:16.869404: Completed sstacks: Elapsed time: 0:36:39.249737  (H:M:S)
+
+2019-11-20 14:57:17.716058: Executed tsv2bam: tsv2bam -P /Volumes/West_Africa/West_Africa/Hyperolius-Merged/4-post-ustacks-L5andOld -M /Volumes/West_Africa/West_Africa/Hyperolius-Merged/4-post-ustacks-L5andOld/population_map.txt -t 4
+2019-11-20 15:42:06.861269: Completed tsv2bam: Elapsed time: 0:44:49.844840  (H:M:S)
+
+2019-11-20 15:42:11.733182: Executed gstacks: gstacks -P /Volumes/West_Africa/West_Africa/Hyperolius-Merged/4-post-ustacks-L5andOld -M /Volumes/West_Africa/West_Africa/Hyperolius-Merged/4-post-ustacks-L5andOld/population_map.txt -t 4
+2019-11-20 15:43:56.254800: Completed gstacks: Elapsed time: 0:01:49.348374  (H:M:S)
+```
 
 
 [Back to top](#TOP)
