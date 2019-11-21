@@ -417,6 +417,13 @@ And that's it! You should end up with a series of populations output directories
 
 Note that in this example only a handful of samples were being used. In reality, it may be hundreds of samples. Although this strategy will speed up processing with **ustacks**, there can also be a bottleneck in **cstacks** if all the samples are used to create the loci catalog. To save time on this step, the `--catnum` flag can be supplied with an integer. The integer specifies the number of samples to use to build the catalog. If you have 300 samples, you can use `--catnum 50` to select 50 samples (drawn randomly from the `population_map.txt` file) to build the catalog. This will save time, but could potentially result in some loss of loci. The loss is typically minor, but it depends on characteristics of your dataset and which samples happened to be selected. For really big datasets, it is a much better option than using all the samples.
 
+**Known bug with big datasets:** On many systems there is an upper limit on the number of files that can be open simultaneously. The **gstacks** module has the potential to exceed this limit and crash. A description of the problem, and its solution, are posted on the Stacks user group [here](https://groups.google.com/forum/#!msg/stacks-users/GZqJM_WkMhI/m9Hreg4oBgAJ). To prevent this issue, you can simply type:
+```
+ulimit -n 4096
+```
+into the terminal before you execute the `Run_Stacks.py` script. If **gstacks** crashes, it is quite easy to run **gstacks** and **populations** one after another using the `-a` flag and finish the analysis (see section below). 
+
+
 ### Running the partial Stacks workflow
 
 
@@ -424,7 +431,7 @@ Note that in this example only a handful of samples were being used. In reality,
 
 ### The details...
 
-Here I will walk through the details of how the `-i -o -a full` version of the script is actually executed. 
+There are a lot of internal functions and system calls happening when the `Run_Stacks.py` is run. Some of these details may be of particular interest, or you may be interested in what's happening behind the scenes. Here I provide an explicit walkthrough of how the main usage (using the `-i` `-o` and `-a full` flags) of the script is actually executed. 
 
 First, the fastq files in the `-i` directory will get copied to the `-o` directory before any other action is taken. They are also relabeled, such that `.trim` is removed from the filename, and just the sample name remains. We can expect the `-o` directory to be populated with these relabeled files. In the example below, we set `-i /Analysis/Output-Fastq` and `-o /Analysis/Stacks-Run`, and the following is the expected outcome:
 
