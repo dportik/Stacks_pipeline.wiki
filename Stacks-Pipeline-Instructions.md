@@ -15,10 +15,15 @@ Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be 
 # **Demultiplexing and trimming** <a name=DT></a>
 
 [**Script arguments**](#DTSA)
+
 [**Organizing the sequencing data**](#DTOSD)
+
 [**Running the script**](#DTRS)
+
 	1. [**Demultiplex and trim cutsites**](#DTDT)
+	
 	2. [**Remove UMIs, demultiplex, and trim cutsites**](#DTUDT)
+	
 [**Outputs**](#DTO)
 
 For this step the `Demultiplex_Trim.py` script will be used. The script will perform the following tasks in order:
