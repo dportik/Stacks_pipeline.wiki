@@ -18,11 +18,9 @@ Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be 
 
 [**Organizing the sequencing data**](#DTOSD)
 
-[**Running the script**](#DTRS)
-
-	1. [**Demultiplex and trim cutsites**](#DTDT)
+[**Running the script: Demultiplex and trim cutsites**](#DTDT)
 	
-	2. [**Remove UMIs, demultiplex, and trim cutsites**](#DTUDT)
+[**Running the script: Remove UMIs, demultiplex, and trim cutsites**](#DTUDT)
 	
 [**Outputs**](#DTO)
 
@@ -93,7 +91,7 @@ GGGATA	hut_CG15149
 
 The barcode file must have the same name in each subdirectory (`barcode.txt`). The barcode file in a given subdirectory will only be used for the fastq.gz file also located in that directory.
 
-## Running the script <a name=DTRS></a>
+## Running the script
 
 ### 1. Demultiplex and trim cutsites <a name=DTDT></a>
 
