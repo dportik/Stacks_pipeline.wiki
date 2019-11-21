@@ -315,7 +315,7 @@ Analysis
 
 In each of the populations output directories, there will be a `populations.haplotypes.tsv` file that is the target of the next step in the pipeline.
 
-### Running the full Stacks workflow faster for big datasets
+### Running the full Stacks workflow for big datasets
 
 Running the **ustacks** module sequentially on all the input fastq files can sometimes take a very long time. In general, it is the longest step to run in the Stacks workflow. For large datasets it is much more efficient to split the fastq files into smaller batches, and process them simultaneously. The `Run_Stacks.py` script makes it easy to accomplish this. To run an analysis like this you will first need to create a directory for each batch of fq files. Here is a relatively simple example:
 
@@ -413,9 +413,9 @@ Now all the ustacks output files are created, they are compatible, and they are 
 python Run_Stacks.py -o /Analysis/Stacks-Run -a post-ustacks -t 6
 ```
 
-And that's it! You should end up with a series of populations output directories. In each of the populations output directories, there will be a `populations.haplotypes.tsv` file that is the target of the next step in the pipeline.
+And that's it! You should end up with a series of populations output directories. In each of the populations output directories, there will be a `populations.haplotypes.tsv` file that is the target of the next step in the pipeline. You can also include any number of the optional flags to change particular settings in **cstacks** or **populations**.
 
-Note that in this example only a handful of samples were being used. In reality, it could be hundreds. Although this strategy will speed up processing with **ustacks**, there will also be a bottleneck with **cstacks** trying to load all the samples into the catalog. To save time on this step, the `--catnum` flag can be supplied with an integer to specify the number of samples used to build the catalog. If you have 300 samples, you can use `--catnum 50` to randomly select 50 samples (from the `population_map.txt` file) to build the catalog. This will save time, but potentially result in less loci versus using the full set. The loss is usually minor, but it depends on characteristics of your dataset and which samples happened to be selected. 
+Note that in this example only a handful of samples were being used. In reality, it may be hundreds of samples. Although this strategy will speed up processing with **ustacks**, there can also be a bottleneck in **cstacks** if all the samples are used to create the loci catalog. To save time on this step, the `--catnum` flag can be supplied with an integer. The integer specifies the number of samples to use to build the catalog. If you have 300 samples, you can use `--catnum 50` to select 50 samples (drawn randomly from the `population_map.txt` file) to build the catalog. This will save time, but could potentially result in some loss of loci. The loss is typically minor, but it depends on characteristics of your dataset and which samples happened to be selected. For really big datasets, it is a much better option than using all the samples.
 
 ### Running the partial Stacks workflow
 
