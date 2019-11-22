@@ -912,7 +912,7 @@ Analysis1
 
 For each filtered haplotypes.tsv file found in a given populations subdirectory, the following output files will be written to `Output-Files`:
 
-**phylip**: Written as `NAME.phy`. Common file format used in phylogenetics, including [RAxML](https://cme.h-its.org/exelixis/web/software/raxml/index.html). Here, the single SNPs from all loci are concatenated. Loci are not phased. Example contents:
+**phylip**: Written as `NAME.phy`. Common file format used in phylogenetics, including [RAxML](https://cme.h-its.org/exelixis/web/software/raxml/index.html). Here, the single SNPs from all loci are concatenated. Consensus SNPs are used for the samples (data are not phased). Example contents:
 
 ```
 243 371
@@ -930,7 +930,7 @@ din_CAS256693 TNGGAATCCTCATGTAGGGCGTATGGCANGCCCMGTNGANTCGNTTNTCTTGAACACAANA...
 
 ```
 
-**fasta**: Written as `NAME.fasta`. Common file format for storing sequence data. Here, the single SNPs from all loci are concatenated. Loci are not phased. Example contents:
+**fasta**: Written as `NAME.fasta`. Common file format for storing sequence data. Here, the single SNPs from all loci are concatenated. Consensus SNPs are used for the samples (data are not phased). Example contents:
 
 ```
 >din_9250
@@ -947,7 +947,7 @@ TTGGAATCCTCATGTAGGGCGTATGGCAAGNCNMGTNGAATCGCTTCNCTNGAACACAARACNTCG...
 TTGGAATCCTCATGTAGGGSGTATGGCANGNCCCGTAGNATCGCTTCTCTNGAACACAARACATCG...
 ```
 
-**nexus**: Written as `NAME.nex`. Common file format for phylogenetics. Here, the single SNPs from all loci are concatenated. Loci are not phased. Example contents:
+**nexus**: Written as `NAME.nex`. Common file format for phylogenetics. Here, the single SNPs from all loci are concatenated. Consensus SNPs are used for the samples (data are not phased). Example contents:
 
 ```
 #NEXUS 
@@ -966,7 +966,7 @@ din_CAS254156 NTGGAATCCTCATGTAGGGSGTATGGCANGCCCCGTAGAATCGCTTCTCTTGAACACAARA...
 din_CAS254157 TTGGAATCCNCATGTAGGGSGTATGGCAAGCCCCGTNGAATCGNTTCKCTTGAACACAAAA...
 ```
 
-**structure**: Written as `NAME.str`. The structure file produced is compatible with the program [Structure](https://web.stanford.edu/group/pritchardlab/structure.html) and the R package [adegenet](https://github.com/thibautjombart/adegenet/wiki). Example contents:
+**structure**: Written as `NAME.str`. A file containing phased data for each locus. The structure file produced is compatible with the program [Structure](https://web.stanford.edu/group/pritchardlab/structure.html) and the R package [adegenet](https://github.com/thibautjombart/adegenet/wiki). Example contents:
 
 ```
 din_9250	-9	-9	4	4	1	-9	2	3	-9	2	3	-9	-9	4	2	1...
@@ -1016,7 +1016,7 @@ din_CAS254158 din_CAS254158 0 0 0 0 2 2 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 1 2 2 2 
 **recoded map**: Written as `NAME.map`. The map file associated with the recoded ped file. It is largely devoid of information, but required by some programs).
 
 
-**matrix occupancy**: Written as `NAME.occupancy.csv`. A file that can be used to quickly visualize the data matrix using the tool [here](https://bmedeiros.shinyapps.io/matrix_condenser/).  Example contents:
+**matrix occupancy**: Written as `NAME.occupancy.csv`. A file that can be used to quickly visualize the data matrix using the tool [here](https://bmedeiros.shinyapps.io/matrix_condenser/). It is just a presence/absence matrix for all the loci per sample. Example contents:
 ```
 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24...
 din_9250,0,0,1,1,1,0,1,1,0,1,1,0,0,1,1,1,0,1,1,1,1,1,0,0,1,0,1,0...
