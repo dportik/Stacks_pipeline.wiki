@@ -2,10 +2,6 @@
 
 ---------------
 
-
-
-***
-
 Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be found here. Major steps of the pipeline are outlined below, and the links jump the relevant section for easy navigation.
 
 + ### [**Demultiplexing and trimming**](#DT)
@@ -1078,6 +1074,8 @@ din_CAS254157,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1...
 din_CAS254158,1,0,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1...
 ```
 
+
+### Dataset summaries
 
 In addition, a summary file called `Convert_All_tsv.summary.txt` is written to the input directory (`-i`), which contains information on the number of loci and samples contained in every filtered tsv file. This is a complete summary of the final datasets. Here is an example of the contents:
 
