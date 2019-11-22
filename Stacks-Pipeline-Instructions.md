@@ -677,11 +677,11 @@ Stacks Pipeline settings:
 
 ## Overview <a name=FTOV></a>
 
-For this step the `Filter_All_tsv.py` script will be used. After the **populations** module has been run using a variety of r or R values, there are corresponding `populations.haplotypes.tsv` files in each of the resulting populations subdirectories. The purpose of `Filter_All_tsv.py` is to filter all the `populations.haplotypes.tsv` files to remove invariant, 'blank', and non-biallelic loci, select a single SNP per locus, and filter samples based on a missing data threshold set by the user. 
+For this step the `Filter_All_tsv.py` script will be used. After the **populations** module has been run using a variety of r or R values, there are corresponding `populations.haplotypes.tsv` files in each of the resulting populations subdirectories. The purpose of `Filter_All_tsv.py` is to filter all the `populations.haplotypes.tsv` files across these subdirectories to remove invariant, 'blank', and non-biallelic loci, select a single SNP per locus, and filter samples based on a missing data threshold set by the user. 
 
-The SNP selection method is set by the `-s` flag, and allows selection of the first SNP or a random SNP. Missing data levels are calculated on a per sample basis, and a maximum level of percent missing data per sample can be enforced using the `-m` flag. Samples above the missing data threshold are removed. After, the loci are re-examined, and any loci that are rendered invariant by the removal of samples are discarded. The `--remove_singletons` flag can also be included, and if so it will also cause singletons to be removed at this step. A singleton is when only one sample possesses a variant base for the SNP site (homozygous or heterozygous). Removing singletons appears to reduce errors in model-based clustering methods (Structure, Admixture, etc.), as outlined by [Linck & Battey (2019)](https://onlinelibrary.wiley.com/doi/abs/10.1111/1755-0998.12995).
+The SNP selection method is set by the `-s` flag, and allows selection of the first SNP or a random SNP. Missing data levels are calculated on a per sample basis, and a maximum level of percent missing data per sample can be enforced using the `-m` flag. Samples above the missing data threshold are removed. After sample removal, the loci are re-examined to detect if there are new invariant loci. If detected, these invariant loci are discarded. The `--remove_singletons` flag can also be included, and if so it will also cause singletons to be removed at this step. A singleton is when only one sample possesses a variant base for the SNP site (homozygous or heterozygous). Removing singletons appears to reduce errors in model-based clustering methods (Structure, Admixture, etc.), as outlined by [Linck & Battey (2019)](https://onlinelibrary.wiley.com/doi/abs/10.1111/1755-0998.12995).
 
-The `Filter_All_tsv.py` script is intended to run on a directory (`-i`) containing the output of the `Run_Stacks.py` script, in which separate subdirectories were created for each population analysis (one for each r or R value). In other words, the `Filter_All_tsv.py` `-i` directory should be the `Run_Stacks.py` `-o` directory. Given the following example:
+The `Filter_All_tsv.py` script is intended to run on a directory (`-i`) containing the output of the `Run_Stacks.py` script, in which separate subdirectories were created for each population analysis (one for each r or R value). In other words, the `Filter_All_tsv.py` `-i` directory is the same as the `Run_Stacks.py` `-o` directory. Given the following example:
 
 ```
 Analysis1
@@ -707,9 +707,9 @@ Analysis1
 │	│	└── outputs...
 ```
 
-The `-i` directory specified should be `-i /Anlaysis1/Stacks-Run`. All of the filtering actions described above will be performed for each of the `populations.haplotypes.tsv` files found across the populations subdirectories.
+The `-i` directory should be specified as: `-i /Anlaysis1/Stacks-Run`. All of the filtering actions described above will be performed for each of the `populations.haplotypes.tsv` files found across the populations subdirectories.
 
-The `Filter_All_tsv.py` script can be run with different missing data values (`-m`) to see the effect on the number of samples and loci retained. The output files from each `-m` value are labeled using the value. This serves to prevent overwriting of output files. Running the next major step ([**Converting filtered tsv files**](#CTF)) will summarize results for all the filtered datasets, so it is actually ideal to run multiple `-m` values for the same input directory (`-i`).
+The `Filter_All_tsv.py` script can be run with different missing data values (`-m`) to see the effect on the number of samples and loci retained. The output files from each `-m` value are labeled using the value. This serves to prevent overwriting of output files. Running the next major step ([**Converting filtered tsv files**](#CTF)) will summarize results for all of the filtered datasets. In this regard, it is actually better to run multiple `-m` values for the same input directory (`-i`).
 
 ## Script Arguments <a name=FTSA></a>
 
@@ -732,7 +732,7 @@ Portions of the output file names (indicated by `#` below) are filled by the arg
 
 In each of the populations subdirectory, the output files include:
 
-+ `populations_XX.haplotypes.filtered_#.tsv`: A filtered tsv file that is the target for the next major step, [**Converting filtered tsv files**](#CTF).
++ `populations_XX.haplotypes.filtered_#.tsv`: A filtered tsv file. This is the target for the next major step.
 
 + `Filter_All_tsv.#.log`: A general log file containing the information printed to the screen.
 
@@ -742,7 +742,7 @@ In each of the populations subdirectory, the output files include:
 
 + `Final_Missing_Data_Per_Sample.#.log`: The calculated missing data level for all samples retained after all filtering steps are completed.
 
-A main summary file(`Filter_All_tsv.summary.#.log`) is written to the input directory (`-i`). This file contains the settings used to run `Filter_All_tsv.py` along with summaries of the filtering steps for each populations tsv file found. Here is an example of the contents:
+A main summary file (`Filter_All_tsv.summary.#.log`) is written to the input directory (`-i`). This file contains the settings used to run `Filter_All_tsv.py` along with summaries of the filtering steps for each populations tsv file found. Here is an example of the contents:
 
 ```
 Filter_All_tsv settings:
