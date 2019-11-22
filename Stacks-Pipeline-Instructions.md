@@ -673,7 +673,7 @@ Stacks Pipeline settings:
 
 [**Script arguments**](#FTSA)
 	
-[**Outputs**](#RSO) <a name=RSO></a>
+[**Outputs**](#FTO)
 
 ## Overview <a name=FTOV></a>
 
@@ -717,7 +717,7 @@ The `Filter_All_tsv.py` script can be run with different missing data values (`-
 
 + `-i <path-to-directory>`: The full path to the directory which contains all of the populations output directories produced by `Run_Stacks.py`.
 
-+ `-m <integer>`: The maximum missing data percent to allow in a sample. For example, entering 40 would **include** all samples with **<40%** missing data and **remove** all samples with **>40%** missing data.
++ `-m <integer>`: The maximum missing data percent to allow in a sample. For example, entering 40 would **include** all samples with **<40%** missing data and **remove** all samples with **>40%** missing data. Setting to 100 will include all samples.
 
 + `-s <choice>`: Choices = *first*, *random*. Specify whether to choose the first SNP or a random SNP from each available locus.
 
@@ -726,7 +726,7 @@ The `Filter_All_tsv.py` script can be run with different missing data values (`-
 + `--remove_singletons`: After removal of samples failing missing data threshold, exclude loci with singleton SNPs.
 
 
-## Outputs <a name=RSO></a>
+## Outputs <a name=FTO></a>
 
 Portions of the output file names (indicated by `#` below) are filled by the argument values used to run the script, and the other portion (indicated by `XX` below) is filled by the r or R value of the populations directory. This means different values of per sample missing data (-m) can be run on the same input directory. Each `-m` value will produce unique output files (rather than causing overwriting).
 
@@ -803,3 +803,265 @@ Final number of loci: 18,752
 ---------------
 
 # **Converting filtered tsv files** <a name=CTF></a>
+
+
+## Contents
+
+[**Overview**](#CTOV)
+
+[**Script arguments**](#CTSA)
+	
+[**Outputs**](#CTO)
+
+
+## Overview <a name=CTOV></a>
+
+For this step the `Convert_All_tsv.py` script will be used. After the `Filter_All_tsv.py` script has been run once (or multiple times), there will be distinct filtered haplotypes.tsv files present in the populations subdirectories. The purpose of `Convert_All_tsv.py` is to convert all available filtered haplotypes.tsv files into several types of output files. These include the following formats:
+
++ phylip
++ fasta
++ nexus
++ structure
++ ped
++ map
++ matrix occupancy 
+
+These formats are described in more detail in the [**Outputs**](#CTO) section. 
+
+The `Convert_All_tsv.py` script is meant to run on a directory (`-i`) containing the outputs of the `Run_Stacks.py` and `Filter_All_tsv.py` scripts. It expects separate subdirectories to be present for each of the populations analyses (one for each r or R value). Each of these subdirectories must contain a **filtered** version of the original `populations.haplotypes.tsv` file. More than one filtered tsv file can be present (resulting from different per sample missing data thresholds `-m`). However, the filtered haplotypes file(s) within each subdirectory must follow this naming scheme: 
+```
+populations_#.haplotypes.filtered_#.tsv
+```
+Here, the `#` indicates additional text which is automatically added by `Filter_All_tsv.py` (for example, `populations_r20.haplotypes.filtered_m50_randomSNP.tsv`). If using your own tsv files, this general naming structure must be intact in order for the files to be read. 
+
+At the end of the script, a main summary file is written to the `-i` directory, called `Convert_All_tsv.summary.txt`. This has a complete summary of every dataset (resulting from every filtered tsv file). This file can be used to compare the datasets and make critical decisions about which one to select for analyses. 
+
+
+## Script Arguments <a name=CTSA></a>
+
+**Mandatory Arguments:**
+
++ `-i <path-to-directory>`: The full path to the directory which contains all of the populations output subdirectories produced by `Run_Stacks.py`. These subdirectories must contain at least one filtered haplotypes.tsv file that was produced using `Filter_All_tsv.py`.
+
+
+## Outputs <a name=CTO></a>
+
+The output files for each filtered tsv file in a given subdirectory are written to a new directory (`Output-Files`). 
+
+For example, running `Convert_All_tsv.py -i /Analysis1/Stacks-Run` on the following directory:
+
+```
+Analysis1
+│
+├── Stacks-Run
+│	├── din_9250.fq
+│	├── din_9251.fq
+│	├── din_9252.fq
+│	│	
+│	├── Populations_r10
+│	│	└── files...
+│	│	
+│	├── Populations_r20
+│	│	└── files...
+│	│	
+│	├── Populations_r30
+│	│	└── files...
+│	│	
+│	├── Populations_r40
+│	│	└── files...
+│	│	
+│	├── Populations_r50
+│	│	└── files...
+```
+
+Would produce output directories like this:
+
+```
+Analysis1
+│
+├── Stacks-Run
+│	├── din_9250.fq
+│	├── din_9251.fq
+│	├── din_9252.fq
+│	│	
+│	├── Populations_r10
+│	│	├── files...
+│	│	└── Output-Files
+│	│		└── new files...
+│	│	
+│	├── Populations_r20
+│	│	├── files...
+│	│	└── Output-Files
+│	│		└── new files...
+│	│	
+│	├── Populations_r30
+│	│	├── files...
+│	│	└── Output-Files
+│	│		└── fnew files...
+│	│	
+│	├── Populations_r40
+│	│	├── files...
+│	│	└── Output-Files
+│	│		└── new files...
+│	│	
+│	├── Populations_r50
+│	│	├── files...
+│	│	└── Output-Files
+│	│		└── new files...
+```
+
+For each filtered haplotypes.tsv file found in a given populations subdirectory, the following output files will be written to `Output-Files`:
+
++ phylip: Written as `NAME.phy`. Common file format used in phylogenetics, including [RAxML](https://cme.h-its.org/exelixis/web/software/raxml/index.html). Here, the single SNPs from all loci are concatenated. Loci are not phased. Example contents:
+
+```
+243 371
+din_9250 NNGGANTCNTCNNGTANGGGGTNNGNCNARNNCMGNNGAATNNCNNCNCTTGAACANNNAACATCG...
+din_9251 TTGGANTCCTCATGTAGNGCGTATGGCNAGNCNCGNAGAATCGCNTCNCTTNANCACAARACATCG...
+din_9252 NTGNANTCCTCATGTANNGCGTATGGCNAGCCCCGTAGAANCGCNTNNCTTGANCANAARACATCG...
+din_CAS253991 TTGGAATCCYCATGTAGGGCGTATGGCAAGCCCCGTAGAATCGNTTNKCTTGAACACAAAA...
+din_CAS254135 TTGGAATCCTCATGTAGGGCGTATGGCAAGNCNMGTNGAATCGCTTCNCTNGAACACAARA...
+din_CAS254136 TTGGAATCCTCATGTAGGGSGTATGGCANGNCCCGTAGNATCGCTTCTCTNGAACACAARA...
+din_CAS254137 TNGGAATCCYCATGTAGGGCGTATGGCANGCCNCGTAGAATCGCTTCKCTTGAACACAARA...
+din_CAS254156 NTGGAATCCTCATGTAGGGSGTATGGCANGCCCCGTAGAATCGCTTCTCTTGAACACAARA...
+din_CAS254157 TTGGAATCCNCATGTAGGGSGTATGGCAAGCCCCGTNGAATCGNTTCKCTTGAACACAAAA...
+din_CAS254158 TNGGAATCCYCNTGTAGGGCGTATGGCANGCCCCGTNGAATCGCTTNTCTTGANCACAAAA...
+din_CAS256693 TNGGAATCCTCATGTAGGGCGTATGGCANGCCCMGTNGANTCGNTTNTCTTGAACACAANA...
+
+```
+
++ fasta: Written as `NAME.fasta`. Common file format for storing sequence data. Here, the single SNPs from all loci are concatenated. Loci are not phased. Example contents:
+
+```
+>din_9250
+NNGGANTCNTCNNGTANGGGGTNNGNCNARNNCMGNNGAATNNCNNCNCTTGAACANNNAACATCG...
+>din_9251
+TTGGANTCCTCATGTAGNGCGTATGGCNAGNCNCGNAGAATCGCNTCNCTTNANCACAARACATCG...
+>din_9252
+NTGNANTCCTCATGTANNGCGTATGGCNAGCCCCGTAGAANCGCNTNNCTTGANCANAARACATCG...
+>din_CAS253991
+TTGGAATCCYCATGTAGGGCGTATGGCAAGCCCCGTAGAATCGNTTNKCTTGAACACAAAACANCG...
+>din_CAS254135
+TTGGAATCCTCATGTAGGGCGTATGGCAAGNCNMGTNGAATCGCTTCNCTNGAACACAARACNTCG...
+>din_CAS254136
+TTGGAATCCTCATGTAGGGSGTATGGCANGNCCCGTAGNATCGCTTCTCTNGAACACAARACATCG...
+```
+
++ nexus: Written as `NAME.nex`. Common file format for phylogenetics. Here, the single SNPs from all loci are concatenated. Loci are not phased. Example contents:
+
+```
+#NEXUS 
+BEGIN DATA;
+	DIMENSIONS  NTAX=243 NCHAR=371;
+	FORMAT DATATYPE=DNA  MISSING=N GAP=-;
+MATRIX
+din_9250 NNGGANTCNTCNNGTANGGGGTNNGNCNARNNCMGNNGAATNNCNNCNCTTGAACANNNAACATCG...
+din_9251 TTGGANTCCTCATGTAGNGCGTATGGCNAGNCNCGNAGAATCGCNTCNCTTNANCACAARACATCG...
+din_9252 NTGNANTCCTCATGTANNGCGTATGGCNAGCCCCGTAGAANCGCNTNNCTTGANCANAARACATCG...
+din_CAS253991 TTGGAATCCYCATGTAGGGCGTATGGCAAGCCCCGTAGAATCGNTTNKCTTGAACACAAAA...
+din_CAS254135 TTGGAATCCTCATGTAGGGCGTATGGCAAGNCNMGTNGAATCGCTTCNCTNGAACACAARA...
+din_CAS254136 TTGGAATCCTCATGTAGGGSGTATGGCANGNCCCGTAGNATCGCTTCTCTNGAACACAARA...
+din_CAS254137 TNGGAATCCYCATGTAGGGCGTATGGCANGCCNCGTAGAATCGCTTCKCTTGAACACAARA...
+din_CAS254156 NTGGAATCCTCATGTAGGGSGTATGGCANGCCCCGTAGAATCGCTTCTCTTGAACACAARA...
+din_CAS254157 TTGGAATCCNCATGTAGGGSGTATGGCAAGCCCCGTNGAATCGNTTCKCTTGAACACAAAA...
+```
+
++ structure: Written as `NAME.str`. The structure file produced is compatible with the program [Structure](https://web.stanford.edu/group/pritchardlab/structure.html) and the R package [adegenet](https://github.com/thibautjombart/adegenet/wiki). Example contents:
+
+```
+din_9250	-9	-9	4	4	1	-9	2	3	-9	2	3	-9	-9	4	2	1...
+din_9250	-9	-9	4	4	1	-9	2	3	-9	2	3	-9	-9	4	2	1...
+din_9251	2	2	4	4	1	-9	2	3	3	2	3	1	2	4	2	1...
+din_9251	2	2	4	4	1	-9	2	3	3	2	3	1	2	4	2	1...
+din_9252	-9	2	4	-9	1	-9	2	3	3	2	3	1	2	4	2	1...
+din_9252	-9	2	4	-9	1	-9	2	3	3	2	3	1	2	4	2	1...
+din_CAS253991	2	2	4	4	1	1	2	3	3	3	3	1	2	4	2...
+din_CAS253991	2	2	4	4	1	1	2	3	3	2	3	1	2	4	2...
+din_CAS254135	2	2	4	4	1	1	2	3	3	2	3	1	2	4	2...
+din_CAS254135	2	2	4	4	1	1	2	3	3	2	3	1	2	4	2...
+din_CAS254136	2	2	4	4	1	1	2	3	3	2	3	1	2	4	2...
+```
+
++ standard ped: Written as `NAME.ped`. A ped file in which alleles are represented by nucleotides. Example contents:
+```
+din_9250 din_9250 0 0 0 0 0 0 0 0 G G G G A A 0 0 T T C C 0 0 T T C C 0 0 0 0 G G...
+din_9251 din_9251 0 0 0 0 T T T T G G G G A A 0 0 T T C C C C T T C C A A T T G G...
+din_9252 din_9252 0 0 0 0 0 0 T T G G 0 0 A A 0 0 T T C C C C T T C C A A T T G G...
+din_CAS253991 din_CAS253991 0 0 0 0 T T T T G G G G A A A A T T C C C C C T C C A...
+din_CAS254135 din_CAS254135 0 0 0 0 T T T T G G G G A A A A T T C C C C T T C C A...
+din_CAS254136 din_CAS254136 0 0 0 0 T T T T G G G G A A A A T T C C C C T T C C A...
+din_CAS254137 din_CAS254137 0 0 0 0 T T 0 0 G G G G A A A A T T C C C C C T C C A...
+din_CAS254156 din_CAS254156 0 0 0 0 0 0 T T G G G G A A A A T T C C C C T T C C A...
+din_CAS254157 din_CAS254157 0 0 0 0 T T T T G G G G A A A A T T C C C C 0 0 C C A...
+din_CAS254158 din_CAS254158 0 0 0 0 T T 0 0 G G G G A A A A T T C C C C C T C C 0...
+```
+
++ standard map: Written as `NAME.map`. The map file associated with the standard ped file. It is largely devoid of information, but required by some programs).
+
+
++ recoded ped: Written as `NAME.ped`. A ped file in which alleles are represented by 2 (major allele) and 1 (minor allele). The 'recoded' ped file is required for the program [Admixture](http://software.genetics.ucla.edu/admixture/). Example contents:
+```
+din_9250 din_9250 0 0 0 0 0 0 0 0 2 2 2 2 2 2 0 0 2 2 2 2 0 0 2 2 2 2 0 0 0 0 2 2...
+din_9251 din_9251 0 0 0 0 2 2 2 2 2 2 2 2 2 2 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2...
+din_9252 din_9252 0 0 0 0 0 0 2 2 2 2 0 0 2 2 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2...
+din_CAS253991 din_CAS253991 0 0 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 1 2 2 2 2...
+din_CAS254135 din_CAS254135 0 0 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2...
+din_CAS254136 din_CAS254136 0 0 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2...
+din_CAS254137 din_CAS254137 0 0 0 0 2 2 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 1 2 2 2 2...
+din_CAS254156 din_CAS254156 0 0 0 0 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2...
+din_CAS254157 din_CAS254157 0 0 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 0 0 2 2 2...
+din_CAS254158 din_CAS254158 0 0 0 0 2 2 0 0 2 2 2 2 2 2 2 2 2 2 2 2 2 2 1 2 2 2 0...
+```
+
++ recoded map: Written as `NAME.map`. The map file associated with the recoded ped file. It is largely devoid of information, but required by some programs).
+
+
++ matrix occupancy: Written as `NAME.occupancy.csv`. A file that can be used to quickly visualize the data matrix using the tool [here](https://bmedeiros.shinyapps.io/matrix_condenser/).  Example contents:
+```
+0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24...
+din_9250,0,0,1,1,1,0,1,1,0,1,1,0,0,1,1,1,0,1,1,1,1,1,0,0,1,0,1,0...
+din_9251,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,0...
+din_9252,0,1,1,0,1,0,1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,0...
+din_CAS253991,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1...
+din_CAS254135,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1...
+din_CAS254136,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1...
+din_CAS254137,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1...
+din_CAS254156,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1...
+din_CAS254157,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1...
+din_CAS254158,1,0,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1...
+```
+
+
+In addition, a summary file called `Convert_All_tsv.summary.txt` is written to the input directory (`-i`), which contains information on the number of loci and samples contained in every filtered tsv file. This is a complete summary of the final datasets. Here is an example of the contents:
+
+```
+tsv_file	Loci	Samples	Total_SNP_sites	Missing_SNP_sites	Perc_Missing_Data
+populations_r10.haplotypes.filtered_m30_randomSNP.tsv	0	0	NA	NA	NA
+populations_r10.haplotypes.filtered_m50_randomSNP.tsv	0	0	NA	NA	NA
+populations_r10.haplotypes.filtered_m70_randomSNP.tsv	31707	48	1521936	956101	62.8
+populations_r10.haplotypes.filtered_m90_randomSNP.tsv	45155	119	5373445	3769542	70.2
+populations_r20.haplotypes.filtered_m30_randomSNP.tsv	0	0	NA	NA	NA
+populations_r20.haplotypes.filtered_m50_randomSNP.tsv	5050	10	50500	18301	36.2
+populations_r20.haplotypes.filtered_m70_randomSNP.tsv	26390	104	2744560	1595972	58.2
+populations_r20.haplotypes.filtered_m90_randomSNP.tsv	27499	119	3272381	1960144	59.9
+populations_r30.haplotypes.filtered_m30_randomSNP.tsv	0	0	NA	NA	NA
+populations_r30.haplotypes.filtered_m50_randomSNP.tsv	11881	56	665336	284320	42.7
+populations_r30.haplotypes.filtered_m70_randomSNP.tsv	17279	116	2004364	999893	49.9
+populations_r30.haplotypes.filtered_m90_randomSNP.tsv	17383	120	2085960	1057607	50.7
+populations_r40.haplotypes.filtered_m30_randomSNP.tsv	2346	11	25806	6470	25.1
+populations_r40.haplotypes.filtered_m50_randomSNP.tsv	10190	97	988430	379820	38.4
+populations_r40.haplotypes.filtered_m70_randomSNP.tsv	10976	119	1306144	538649	41.2
+populations_r40.haplotypes.filtered_m90_randomSNP.tsv	10915	120	1309800	544101	41.5
+populations_r50.haplotypes.filtered_m30_randomSNP.tsv	3991	42	167622	40737	24.3
+populations_r50.haplotypes.filtered_m50_randomSNP.tsv	7155	114	815670	265103	32.5
+populations_r50.haplotypes.filtered_m70_randomSNP.tsv	7196	119	856324	284758	33.3
+populations_r50.haplotypes.filtered_m90_randomSNP.tsv	7261	120	871320	293377	33.7
+```
+
+[Back to top](#TOP)
+
+-----------
+
+Last updated: November, 2019
+
+For Stacks_pipeline v2.0
