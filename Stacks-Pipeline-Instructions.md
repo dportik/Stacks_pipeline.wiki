@@ -9,6 +9,7 @@ Welcome to the Stacks Pipeline wiki! Instructions for using the pipeline can be 
 + ### [**Filtering tsv files**](#FTF)
 + ### [**Converting filtered tsv files**](#CTF)
 
+**Please note that helpful information can be printed to the screen for any script by running it with the `-h` option.**
 
 ---------------
 
