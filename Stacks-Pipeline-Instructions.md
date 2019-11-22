@@ -829,15 +829,17 @@ For this step the `Convert_All_tsv.py` script will be used. After the `Filter_Al
 These formats are described in more detail in the [**Outputs**](#CTO) section. 
 
 The `Convert_All_tsv.py` script is meant to run on a directory (`-i`) containing the outputs of the `Run_Stacks.py` and `Filter_All_tsv.py` scripts. It expects separate subdirectories to be present for each of the populations analyses (one for each r or R value). Each of these subdirectories must contain a **filtered** version of the original `populations.haplotypes.tsv` file. More than one filtered tsv file can be present (resulting from different per sample missing data thresholds `-m`). However, the filtered haplotypes file(s) within each subdirectory must follow this naming scheme: 
-```
-populations_#.haplotypes.filtered_#.tsv
-```
+
+`populations_#.haplotypes.filtered_#.tsv`
+
 Here, the `#` indicates additional text which is automatically added by `Filter_All_tsv.py` (for example, `populations_r20.haplotypes.filtered_m50_randomSNP.tsv`). If using your own tsv files, this general naming structure must be intact in order for the files to be read. 
 
 At the end of the script, a main summary file is written to the `-i` directory, called `Convert_All_tsv.summary.txt`. This has a complete summary of every dataset (resulting from every filtered tsv file). This file can be used to compare the datasets and make critical decisions about which one to select for analyses. 
 
 
 ## Script Arguments <a name=CTSA></a>
+
+Running the script is simple. There is only one argument.
 
 **Mandatory Arguments:**
 
