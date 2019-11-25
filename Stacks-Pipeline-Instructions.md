@@ -244,7 +244,7 @@ One major requirement is that there are fastq files are in the `-o` directory. T
 
 + The directory containing the trimmed fastq files can be specified  with `-i` flag. If this option is used, the fastq files are copied to the `-o` directory, and then the Stacks workflow is run in the `-o` directory. This is the intended workflow, which involves picking up where `Demultiplex_Trim.py` left off.  During the copy, the fastq files are renamed (removing the `.trim.` label if present). This is also the required usage for parallelizing the ustacks step (see sections below).
 
-+ If copying the fastq files to a new directory is not desired, their location can be specified using the `-o` directory. If this option is used, the Stacks workflow will be run in the `-o` directory using the fastq files present. If you are picking up where `Demultiplex_Trim.py` left off, the `.trim.` label will not be trimmed from the fastq files and it will become part of the sample names (including the output files). 
++ If copying the fastq files to a new directory is not desired, their location can be specified using the `-o` directory. If this option is used, the Stacks workflow will be run in the `-o` directory using the fastq files present. If you are picking up where `Demultiplex_Trim.py` left off, the `.trim.` label will not be removed from the fastq file labels and it will become part of the sample names (including in the output files). 
 
 There are many optional flags that control the settings in one or more Stacks modules. Before providing examples of how to use the script, the complete set of arguments is explained below.
 
