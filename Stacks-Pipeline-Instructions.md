@@ -324,7 +324,7 @@ We would use the following command to accomplish this task:
 python Run_Stacks.py -i /Analysis/Output-Fastq -o /Analysis/Stacks-Run -a full -t 4
 ```
 
-In the above command, the `-t` flag simply specifies the number of threads to use. This simple command may also include optional flags that affect **ustacks** (`-M`, `-m`), **cstacks** (`-n`, `--catnum`), and **populations** (`--maf`, `--mac`). 
+In the above command, the `-t` flag simply specifies the number of threads to use. This simple command may also include optional flags that affect **ustacks** (`-M`, `-m`), **cstacks** (`-n`, `--catnum`), and **populations** (`--maf`, `--mac`). Using the `-i` and `-o` flags means that the fastq files in `-i` are first copied to `-o` before Stacks is run in the `-o` directory. 
 
 And that's it! You should end up with a series of populations output directories that can then be used for the next step:
 
@@ -371,6 +371,72 @@ Analysis
 ```
 
 In each of the populations output directories, there will be a `populations.haplotypes.tsv` file that is the target of the next step in the pipeline.
+
+
+
+With the usage above, the fastq files in the `Output-Fastq` folder (`-i`) were copied to the `Stacks-Run` folder (`-o`), and the `.trim` component was removed from each fastq label. 
+
+```
+Analysis
+│
+├── Output-Fastq
+│	├── din_9250.trim.fq
+│	├── din_9251.trim.fq
+│	├── din_9252.trim.fq
+│	├── hut_CD15010.trim.fq
+│	├── hut_CD15012.trim.fq
+│	├── hut_CFS1504g.trim.fq
+│	└── hut_CG15146.trim.fq
+│
+├── Stacks-Run
+│	├── din_9250.fq 	<- copied and renamed!
+│	├── din_9251.fq 	<- copied and renamed!
+│	├── din_9252.fq 	<- copied and renamed!
+│	├── hut_CD15010.fq 	<- copied and renamed!
+│	├── hut_CD15012.fq 	<- copied and renamed!
+│	├── hut_CFS1504g.fq <- copied and renamed!
+│	├── hut_CG15146.fq 	<- copied and renamed!
+```
+
+After the copying was completed, the Stacks workflow was then run on the `Stacks-Run` directory (`-o`) using the newly copied fastq files. This is the intended way to run the script, but it does copy the files (taking up more space!).
+
+If copying the fastq files is not desired, the `-i` flag should be excluded and their location can be specified using the `-o` flag instead. For example:
+
+```
+python Run_Stacks.py -o /Analysis/Output-Fastq -a full -t 4
+```
+
+This would have resulted in the following outcome:
+
+```
+Analysis
+│
+├── Output-Fastq
+│	├── din_9250.trim.fq
+│	├── din_9251.trim.fq
+│	├── din_9252.trim.fq
+│	├── hut_CD15010.trim.fq
+│	├── hut_CD15012.trim.fq
+│	├── hut_CFS1504g.trim.fq
+│	│	
+│	├── Populations_r10
+│	│	└── outputs...
+│	│	
+│	├── Populations_r20
+│	│	└── outputs...
+│	│	
+│	├── Populations_r30
+│	│	└── outputs...
+│	│	
+│	├── Populations_r40
+│	│	└── outputs...
+│	│	
+│	├── Populations_r50
+│	│	└── outputs...
+```
+
+The Stacks workflow was run on the `-o` directory using the fastq files present (no copying took place). However, in this case all the sample names in the output files would contain `.trim` in their label. 
+
 
 ### Running the full Stacks workflow for big datasets <a name=RSRSWB></a>
 
@@ -464,11 +530,13 @@ Analysis
 │	 └── hut_CG15146.tags.tsv
 ```
 
-Now all the ustacks output files are created, they are compatible, and they are in the same directory. The remaining portion of the Stacks workflow (all steps after ustacks) can then be run using the `-a post-ustacks` option. In this example, we would use the following command:
+Now all the ustacks output files are created, they are compatible, and they are in the same directory (along with copied fastq files). The remaining portion of the Stacks workflow (all steps after ustacks) can then be run using the `-a post-ustacks` option. In this example, we would use the following command:
 
 ```
 python Run_Stacks.py -o /Analysis/Stacks-Run -a post-ustacks -t 6
 ```
+
+**Note that in this case the `-i` flag should not be used because the fastq files have already been copied to the `-o` directory in the previous steps.**
 
 And that's it! If all remaining modules run successfully you should end up with a series of populations output directories. In each of the populations output directories, there will be a `populations.haplotypes.tsv` file. These `haplotypes.tsv` files are the main targets of the next major step in the pipeline. You can also include any number of the optional flags to change particular settings in **cstacks** or **populations** when running `-a post-ustacks`.
 
