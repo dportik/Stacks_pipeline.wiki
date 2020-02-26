@@ -1214,6 +1214,7 @@ For this step the `Convert_Stacks_Fasta_to_Loci.py` script will be used. When th
 
 It is possible that many loci in a `populations.samples.fa` file are not actually variable. The `--variable` flag can be used to only write loci which contain at least one variable site. Note that this is not the same as an informative site, which requires at least two individuals to share a mutation at a given site. 
 
+This module will write all loci as separate fasta files. It may be desirable to concatenate these loci to run various types of phylogenetic analyses. The best way to do this is to use the `Concatenation.py` module of [SuperCRUNCH](https://github.com/dportik/SuperCRUNCH). This module can take phylip or fasta files as input, and output a concatenated file in fasta, phylip, or nexus format. It will also output a corresponding data partitions file, and summary of the number of loci available per sample/species. More instructions on using the `Concatenation.py` module can be found on the [SuperCRUNCH wiki](https://github.com/dportik/SuperCRUNCH/wiki/8:-Post-Alignment-Tasks#CA). 
 
 ## Script arguments <a name=CSFA></a>
 
