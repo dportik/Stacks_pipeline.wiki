@@ -51,7 +51,7 @@ The `Demultiplex_Trim.py` script has three mandatory flags and one optional flag
 
 + `-o <path-to-directory>`: The full path to an *existing* directory to write the demultiplexed and trimmed fastq files.
 
-+ `-b <integer>`: Supply an integer representing the first base position to keep in the demultiplexed fq files. All sites before this position will be removed. This will remove all RAD cutsites from the demultiplexed reads. If you are using *sbfI*, it is 6 bp long, so you would enter 7.
++ `-b <integer>`: Supply an integer representing the number of bases to remove from the demultiplexed fq files, in order to remove the RAD cutsites from the processed reads. If using 'sbfI', it is 6 bp long, so enter 6.
 
 **Optional Arguments**:
 
@@ -108,7 +108,7 @@ The barcode file must have the same name in each subdirectory (`barcode.txt`). T
 The basic routine involves demultiplexing all fastq.gz files and removing the RAD cutsites from the resulting demultiplexed fastq files. To perform this requires specifying the input directory (`-i`), output directory (`-o`), and number of bases to trim in the demultiplexed reads (`-b`). For example:
 
 ```
-python Demultiplex_Trim.py -i /user/Proj/1-Raw-Data -o /user/Proj/2-Demultiplexed-Data -b 7
+python Demultiplex_Trim.py -i /user/Proj/1-Raw-Data -o /user/Proj/2-Demultiplexed-Data -b 6
 ```
 The above command would demultiplex all fastq.gz files found in the subdirectories in the `/1-Raw-Data` folder, trim 6 bases from the front of all reads in the demultiplexed fastq files, then move those trimmed files to the `/2-Demultiplexed-Data` folder. 
 
@@ -120,10 +120,10 @@ Under the hood, to demultiplex the gzipped fastq files the equivalent command is
 process_radtags -f <input fastq.gz> -i gzfastq -y fastq -o <output directory> -b barcode.txt -c -q -r -e sbfI --inline_null
 ```
 
-After demultiplexing, the equivalent command is used internally to call `fastx_trimmer` to trim the RAD cutsites in all resulting fastq files:
+After demultiplexing, the equivalent command is used internally to call `seqtk` to trim the RAD cutsites in all resulting fastq files:
 
 ```
-fastx_trimmer -Q33 -f <base position> -i <input fastq> -o <output fastq>
+seqtk trimfq -b <bases> <input fastq> > <output fastq>
 ```
 
 ### 2. Remove UMIs, demultiplex, and trim cutsites <a name=DTUDT></a>
@@ -141,10 +141,9 @@ When the script completes, you should see the demultiplexed fastq files in the o
 To trim UMI's from the fastq.gz files, the following equivalent command is used internally:
 
 ```
-gunzip -c <input fastq.gz> | fastx_trimmer -Q33 -f <base position> -z -o <output fastq.gz>
+seqtk trimfq -b <bases> <input fastq.gz> > <output fastq.gz>
 ```
 
-This essentially streams the unzipped fastq to `fastx_trimmer`, which trims the appropriate number of bases, and then writes the output to a second gzipped fastq file.
 The output file will be labeled with a `_UMI_trimmed` component. For example, trimming the UMIs in:
 
 `FP5-ATCACG_S127.fastq.gz` 
